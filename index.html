@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prueba anillo Leotec</title>
+<style>
+  :root{--bg:#0d0f12;--card:#171a1f;--line:#262a31;--txt:#eef0f3;--mut:#8b929c;--acc:#ff4d5e;--ok:#3ecf8e;--warn:#f5b041}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;padding:max(20px,env(safe-area-inset-top)) 18px 40px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--mut);font-size:14px;margin:0 0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  button{appearance:none;border:0;border-radius:14px;padding:14px 16px;font:600 15px/1 inherit;font-family:inherit;background:#2a2f38;color:var(--txt);flex:1 1 auto;min-height:48px}
+  button.pri{background:var(--acc);color:#fff}
+  button:disabled{opacity:.35}
+  .status{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+  .dot{width:9px;height:9px;border-radius:50%;background:#555}
+  .dot.on{background:var(--ok)} .dot.busy{background:var(--warn)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .metric .lbl{font-size:13px;color:var(--mut)}
+  .metric .val{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+  .metric .val small{font-size:15px;color:var(--mut);font-weight:500;margin-left:3px}
+  .heart{color:var(--acc)}
+  .beat{animation:b .9s ease-in-out infinite}
+  @keyframes b{0%,100%{transform:scale(1)}15%{transform:scale(1.15)}}
+  .warn{background:#2b2110;border-color:#4a3810;color:#f3d49b;font-size:14px}
+  .warn b{color:#fff}
+  #log{font:12px/1.5 ui-monospace,Menlo,monospace;color:#9aa3ad;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:8px 0 0}
+  details summary{cursor:pointer;color:var(--mut);font-size:14px}
+  ol{margin:6px 0 0;padding-left:20px} li{margin:3px 0}
+</style>
+</head>
+<body>
+  <h1>Prueba del anillo</h1>
+  <p class="sub">Leotec Kör HA · LESR02_F402</p>
+
+  <div id="nobt" class="card warn" hidden>
+    <b>Este navegador no puede usar Bluetooth.</b> En iPhone, Safari y Chrome no lo permiten.
+    <ol>
+      <li>Instala <b>Bluefy – Web BLE Browser</b> (gratis, App Store).</li>
+      <li>Cierra QRing y, en Ajustes › Bluetooth, toca la (i) del anillo › <b>Omitir dispositivo</b>.</li>
+      <li>Abre esta misma página dentro de Bluefy.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="status"><span id="dot" class="dot"></span><span id="st">Desconectado</span></div>
+    <div class="row" style="margin-top:12px">
+      <button id="bConn" class="pri">Conectar anillo</button>
+      <button id="bDisc" disabled>Desconectar</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="bAll">Buscar cualquier dispositivo</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card metric"><div class="lbl">Batería</div><div class="val"><span id="bat">–</span><small>%</small></div><div class="lbl" id="chg"></div></div>
+    <div class="card metric"><div class="lbl"><span class="heart" id="hIcon">♥</span> Pulso</div><div class="val"><span id="hr">–</span><small>lpm</small></div><div class="lbl" id="hrInfo"></div></div>
+    <div class="card metric"><div class="lbl">SpO₂</div><div class="val"><span id="spo">–</span><small>%</small></div><div class="lbl" id="spoInfo"></div></div>
+    <div class="card metric"><div class="lbl">Estado</div><div class="val" style="font-size:20px;margin-top:10px" id="test">Sin probar</div></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <button id="bBat" disabled>Leer batería</button>
+      <button id="bBlink" disabled>Hacer parpadear</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="bHR" class="pri" disabled>Medir pulso</button>
+      <button id="bSpo" disabled>Medir SpO₂</button>
+    </div>
+    <p class="sub" style="margin:10px 0 0">Lleva el anillo puesto y quieto. La medida tarda entre 15 y 30 segundos.</p>
+  </div>
+
+  <div class="card">
+    <details open>
+      <summary>Registro técnico (mándame captura si algo falla)</summary>
+      <div class="row" style="margin-top:8px"><button id="bCopy">Copiar registro</button></div>
+      <pre id="log"></pre>
+    </details>
+  </div>
+
+<script>
+const SVC = '6e40fff0-b5a3-f393-e0a9-e50e24dcca9e';
+const RX  = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // escribir al anillo
+const TX  = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // notificaciones del anillo
+const SVC_V2 = 'de5bf728-d711-4e47-af26-65e3012a5dc7';
+const OPTIONAL = [SVC, SVC_V2, 'battery_service', 'device_information', 'heart_rate'];
+
+const CMD = {SET_TIME:0x01, BATTERY:0x03, BLINK:0x10, CONTINUE:0x1E, RT_START:0x69, RT_STOP:0x6A};
+const RT  = {HR:1, SPO2:3};
+
+const $ = id => document.getElementById(id);
+let device=null, rxChar=null, txChar=null, rtType=null, rtTimer=null, rtTimeout=null, gotAnyReply=false;
+
+const hex = b => Array.from(b, x=>x.toString(16).padStart(2,'0')).join(' ');
+function log(m){ const t=new Date().toLocaleTimeString(); $('log').textContent = `[${t}] ${m}\n` + $('log').textContent; }
+function status(txt, cls){ $('st').textContent=txt; $('dot').className='dot '+(cls||''); }
+function setConnected(on){
+  ['bBat','bBlink','bHR','bSpo','bDisc'].forEach(id=>$(id).disabled=!on);
+  $('bConn').disabled=on; $('bAll').disabled=on;
+}
+
+function packet(cmd, payload=[]){
+  const b = new Uint8Array(16);
+  b[0]=cmd; payload.forEach((v,i)=>{ b[i+1]=v & 0xff; });
+  let s=0; for(let i=0;i<15;i++) s+=b[i];
+  b[15]=s & 0xff;
+  return b;
+}
+async function send(cmd, payload){
+  if(!rxChar) return;
+  const p = packet(cmd, payload);
+  log('→ ' + hex(p));
+  try{
+    if(rxChar.writeValueWithoutResponse && rxChar.properties.writeWithoutResponse) await rxChar.writeValueWithoutResponse(p);
+    else if(rxChar.writeValueWithResponse) await rxChar.writeValueWithResponse(p);
+    else await rxChar.writeValue(p);
+  }catch(e){ log('Error al escribir: '+e.message); }
+}
+
+const bcd = n => ((Math.floor(n/10))<<4) | (n%10);
+
+function onData(ev){
+  const b = new Uint8Array(ev.target.value.buffer);
+  log('← ' + hex(b));
+  if(!gotAnyReply){ gotAnyReply=true; $('test').textContent='✅ Responde'; $('test').style.color='var(--ok)'; }
+  switch(b[0]){
+    case CMD.BATTERY:
+      $('bat').textContent=b[1];
+      $('chg').textContent = b[2] ? 'Cargando' : '';
+      break;
+    case CMD.RT_START: {
+      const type=b[1], err=b[2], val=b[3];
+      if(err){ log('El anillo devolvió error '+err+' (¿no lo llevas puesto?)'); break; }
+      if(type===RT.HR){
+        if(val>0){ $('hr').textContent=val; $('hrInfo').textContent='En directo'; }
+        else $('hrInfo').textContent='Midiendo…';
+      } else if(type===RT.SPO2){
+        if(val>0){ $('spo').textContent=val; $('spoInfo').textContent='Leído'; }
+        else $('spoInfo').textContent='Midiendo…';
+      }
+      break; }
+    case CMD.SET_TIME: log('Hora sincronizada'); break;
+  }
+}
+
+async function connect(acceptAll){
+  if(!navigator.bluetooth){ $('nobt').hidden=false; return; }
+  try{
+    status('Buscando…','busy');
+    const opts = acceptAll
+      ? {acceptAllDevices:true, optionalServices:OPTIONAL}
+      : {filters:[{namePrefix:'LESR'},{namePrefix:'R0'},{namePrefix:'R1'},{services:[SVC]}], optionalServices:OPTIONAL};
+    device = await navigator.bluetooth.requestDevice(opts);
+    log('Elegido: '+(device.name||'(sin nombre)'));
+    device.addEventListener('gattserverdisconnected', onDisconnected);
+    status('Conectando…','busy');
+    const server = await device.gatt.connect();
+    let svc;
+    try{ svc = await server.getPrimaryService(SVC); }
+    catch(e){
+      log('No encuentro el servicio de los Colmi. Servicios que sí tiene:');
+      try{ const all = await server.getPrimaryServices(); all.forEach(s=>log('  · '+s.uuid)); }catch(_){ log('  (no se pudieron listar)'); }
+      $('test').textContent='⚠️ Protocolo distinto'; $('test').style.color='var(--warn)';
+      status('Conectado, pero con otro protocolo','busy');
+      return;
+    }
+    rxChar = await svc.getCharacteristic(RX);
+    txChar = await svc.getCharacteristic(TX);
+    await txChar.startNotifications();
+    txChar.addEventListener('characteristicvaluechanged', onData);
+    status('Conectado a '+(device.name||'anillo'),'on');
+    setConnected(true);
+    const d=new Date();
+    await send(CMD.SET_TIME,[bcd(d.getFullYear()%100),bcd(d.getMonth()+1),bcd(d.getDate()),bcd(d.getHours()),bcd(d.getMinutes()),bcd(d.getSeconds()),1]);
+    setTimeout(()=>send(CMD.BATTERY), 400);
+    setTimeout(()=>{ if(!gotAnyReply){ $('test').textContent='Sin respuesta'; $('test').style.color='var(--warn)'; log('Conectado pero el anillo no contesta. ¿Sigue vinculado a QRing?'); } }, 4000);
+  }catch(e){
+    log('Error: '+e.message);
+    status('Desconectado');
+  }
+}
+
+function stopRT(){
+  if(rtType!==null) send(CMD.RT_STOP,[rtType,0,0]);
+  clearInterval(rtTimer); clearTimeout(rtTimeout);
+  rtType=null; $('hIcon').classList.remove('beat');
+  $('bHR').textContent='Medir pulso'; $('bSpo').textContent='Medir SpO₂';
+}
+async function startRT(type){
+  if(rtType===type){ stopRT(); return; }
+  if(rtType!==null) stopRT();
+  rtType=type;
+  if(type===RT.HR){ $('hIcon').classList.add('beat'); $('bHR').textContent='Parar'; $('hrInfo').textContent='Midiendo…'; }
+  else { $('bSpo').textContent='Parar'; $('spoInfo').textContent='Midiendo…'; }
+  await send(CMD.RT_START,[type,1]);
+  rtTimer = setInterval(()=>send(CMD.CONTINUE,[0x33]), 10000);
+  rtTimeout = setTimeout(stopRT, type===RT.HR ? 60000 : 45000);
+}
+
+function onDisconnected(){
+  log('Anillo desconectado');
+  clearInterval(rtTimer); clearTimeout(rtTimeout); rtType=null;
+  rxChar=txChar=null; gotAnyReply=false;
+  status('Desconectado'); setConnected(false);
+  $('hIcon').classList.remove('beat');
+}
+
+$('bConn').onclick = ()=>connect(false);
+$('bAll').onclick  = ()=>connect(true);
+$('bDisc').onclick = ()=>{ stopRT(); device && device.gatt.connected && device.gatt.disconnect(); };
+$('bBat').onclick  = ()=>send(CMD.BATTERY);
+$('bBlink').onclick= ()=>send(CMD.BLINK);
+$('bHR').onclick   = ()=>startRT(RT.HR);
+$('bSpo').onclick  = ()=>startRT(RT.SPO2);
+$('bCopy').onclick = async ()=>{ try{ await navigator.clipboard.writeText($('log').textContent); $('bCopy').textContent='Copiado'; }catch(_){ $('bCopy').textContent='No se pudo copiar'; } setTimeout(()=>$('bCopy').textContent='Copiar registro',1500); };
+
+if(!navigator.bluetooth){ $('nobt').hidden=false; $('bConn').disabled=true; $('bAll').disabled=true; log('Web Bluetooth no disponible en este navegador'); }
+else log('Listo. Pulsa «Conectar anillo».');
+</script>
+</body>
+</html>
