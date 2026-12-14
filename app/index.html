@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Anillo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090D;--ink:#F3F5F8;--mut:#A9B0BC;--line:rgba(255,255,255,.10);--glass:rgba(255,255,255,.06);--safe-t:env(safe-area-inset-top);--safe-b:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer;-webkit-user-select:none;user-select:none}
+button:active,.tap:active{transform:scale(.97)}
+a{color:#8FC8FF}
+#bg{position:fixed;inset:0;z-index:-1;transition:background .8s ease}
+main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 18px) 18px calc(var(--safe-b) + 200px)}
+h1{font:600 30px/1.1 Sora,sans-serif;letter-spacing:-.03em;margin:2px 0 0}
+h2{font:600 20px/1.2 Sora,sans-serif;letter-spacing:-.02em;margin:30px 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 small{font:500 12px Manrope,sans-serif;color:var(--mut);letter-spacing:0}
+h3{font:700 14px Manrope,sans-serif;color:var(--mut);margin:26px 0 10px}
+.card{position:relative;overflow:hidden;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+.card+.card{margin-top:12px}
+.hero{border-radius:30px;padding:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 20px 50px rgba(0,0,0,.35)}
+.glow{position:absolute;width:230px;height:230px;border-radius:50%;pointer-events:none;right:-60px;top:-60px}
+.rel{position:relative}
+.num{font-family:Sora,sans-serif;font-weight:600;letter-spacing:-.04em}
+.big{font-family:Sora,sans-serif;font-weight:300;letter-spacing:-.06em;line-height:.95}
+.mut{color:var(--mut)}.s13{font-size:13px}.s12{font-size:12px}.s15{font-size:15px}.b{font-weight:700}
+.row{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.grow{flex:1}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+.btn{appearance:none;border:0;border-radius:26px;height:50px;padding:0 22px;font:700 15px Manrope,sans-serif;color:#0B0D14;background:linear-gradient(135deg,#8FC8FF,#7D7BFF 55%,#BF5AF2);box-shadow:0 10px 28px rgba(125,123,255,.35)}
+.btn.full{width:100%}
+.ghost{appearance:none;height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);font:600 14px Manrope,sans-serif}
+.back{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 10px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid var(--line);font:600 15px Manrope,sans-serif;appearance:none}
+.daynav{display:flex;gap:6px}.daynav button{appearance:none;height:40px;padding:0 12px;border-radius:20px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);font:600 13px Manrope,sans-serif;display:flex;align-items:center;gap:6px}
+.daynav button:disabled{opacity:.35}
+.segs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin-top:8px}.segs i{height:6px;border-radius:3px;background:rgba(255,255,255,.1)}
+.contrib+.contrib{margin-top:14px}
+.status{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.bars{display:grid;align-items:end;gap:4px}
+.bars>*{border-radius:5px;min-height:3px}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:8px}
+.list>*{padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}.list>*:first-child{border-top:0}
+.ico{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.chips{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border-radius:20px;padding:12px 14px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);text-align:left;appearance:none}
+.empty{padding:22px;text-align:center;color:var(--mut);font-size:14px}
+.sw{appearance:none;border:0;padding:0;width:51px;height:31px;border-radius:999px;background:rgba(255,255,255,.16);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:left .2s}
+.sw[aria-pressed=true]{background:#34C759}.sw[aria-pressed=true]::after{left:22px}
+.field{box-sizing:border-box;width:100%;height:48px;margin-top:6px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.25);font:500 16px Manrope,sans-serif;outline:none}
+.field:focus{border-color:#8FC8FF}.field[aria-invalid=true]{border-color:#FF6B5E}
+label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-top:14px}
+.seg{display:grid;gap:4px;padding:4px;border-radius:18px;background:rgba(0,0,0,.25)}
+.seg button{appearance:none;border:0;height:40px;border-radius:14px;background:transparent;color:var(--mut);font:700 14px Manrope,sans-serif}
+.seg button[aria-pressed=true]{background:rgba(255,255,255,.16);color:#fff}
+#dock{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 14px);width:min(492px,calc(100% - 28px));height:68px;padding:0 6px;border-radius:34px;background:rgba(22,24,32,.62);-webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 16px 40px rgba(0,0,0,.45);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}
+#dock button{appearance:none;border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;border-radius:28px;font:600 10px Manrope,sans-serif}
+#dock button[aria-current=page]{color:#fff;background:rgba(255,255,255,.12);font-weight:700}
+#action{position:fixed;z-index:19;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 92px);width:min(492px,calc(100% - 28px));min-height:60px;border-radius:30px;padding:6px;display:flex;align-items:center;gap:10px;background:rgba(22,24,32,.55);-webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%);border:1px solid rgba(255,255,255,.12)}
+#action:empty{display:none}
+#action .hint{flex:1;padding-left:14px;font-size:13px;color:var(--mut)}
+#action .btn{height:48px;box-shadow:none}
+#toast{position:fixed;z-index:50;top:calc(var(--safe-t) + 12px);left:50%;transform:translate(-50%,-160%);transition:transform .35s cubic-bezier(.2,.9,.3,1);padding:12px 18px;border-radius:20px;background:rgba(30,32,42,.85);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.14);font-size:14px;font-weight:600;max-width:calc(100% - 32px);text-align:center}
+#toast.show{transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;z-index:40;background:rgba(5,6,10,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:center;padding:24px}
+.sheet{width:min(440px,100%);border-radius:30px;padding:24px;background:rgba(20,22,30,.9);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.beat{animation:beat 1s ease-in-out infinite}@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}}
+.breath{width:200px;height:200px;border-radius:50%;margin:20px auto;background:radial-gradient(circle,rgba(191,90,242,.55),rgba(125,123,255,.15) 70%);box-shadow:0 0 60px rgba(191,90,242,.4);transform:scale(.55);transition:transform 4s ease-in-out}
+.breath.in{transform:scale(1)}
+pre.log{font:11px/1.5 ui-monospace,Menlo,monospace;color:#9aa3ad;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:10px 0 0}
+.fade{animation:fade .35s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<main id="view" aria-live="polite"></main>
+<div id="action"></div>
+<nav id="dock" aria-label="Secciones"></nav>
+<div id="toast" role="status"></div>
+<div id="modal"></div>
+<script>
+'use strict';
+/* ============ utilidades ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const avg = a => { a = (a || []).filter(v => v != null && !isNaN(v)); return a.length ? a.reduce((s, v) => s + v, 0) / a.length : null; };
+const sum = a => (a || []).reduce((s, v) => s + (v || 0), 0);
+const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const keyDate = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (k, n) => { const d = keyDate(k); d.setDate(d.getDate() + n); return dayKey(d); };
+const todayKey = () => dayKey(new Date());
+const hm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
+const dur = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? `${h} h ${pad(r)}` : `${r} min`; };
+const fmt = n => n == null || isNaN(n) ? '–' : Math.round(n).toLocaleString('es-ES');
+const fmt1 = n => n == null || isNaN(n) ? '–' : (Math.round(n * 10) / 10).toLocaleString('es-ES');
+const bcd = v => ((v >> 4) * 10) + (v & 15);
+const toBcd = n => ((Math.floor(n / 10)) << 4) | (n % 10);
+const WD = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const MO = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const dayLabel = k => { const t = todayKey(); if (k === t) return 'Hoy'; if (k === addDays(t, -1)) return 'Ayer'; const d = keyDate(k); return `${WD[d.getDay()]}, ${d.getDate()} ${MO[d.getMonth()]}`; };
+const longDate = k => { const d = keyDate(k); return `${WD[d.getDay()]}, ${d.getDate()} ${MO[d.getMonth()]}`; };
+const ago = t => { const s = (Date.now() - t) / 1000; if (s < 90) return 'ahora mismo'; if (s < 3600) return `hace ${Math.round(s / 60)} min`; if (s < 86400) return `hace ${Math.round(s / 3600)} h`; return `hace ${Math.round(s / 86400)} d`; };
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
+
+/* ============ datos ============ */
+const DEMO = /[?&]demo/.test(location.search);
+const KEY = 'anillo.v1';
+const DEF_SETTINGS = { name: '', age: '', goal: 10000, interval: 5, cycle: false };
+let S;
+function load() {
+  let raw = null;
+  if (!DEMO) { try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) { raw = null; } }
+  S = Object.assign({ days: {}, settings: {}, cycle: { periods: [], log: {} }, spots: [], workouts: [], battery: null, lastSync: null, device: null, fw: null }, raw || {});
+  S.settings = Object.assign({}, DEF_SETTINGS, S.settings);
+  S.cycle = Object.assign({ periods: [], log: {} }, S.cycle);
+  if (DEMO) makeDemo();
+}
+function save() { if (DEMO) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('No se pudo guardar en este móvil'); } }
+const day = k => S.days[k] || (S.days[k] = {});
+const hasData = () => Object.keys(S.days).length > 0;
+
+/* ============ Bluetooth (protocolo Colmi / QRing) ============ */
+const SVC = '6e40fff0-b5a3-f393-e0a9-e50e24dcca9e', RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e', TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+const BSVC = 'de5bf728-d711-4e47-af26-65e3012a5dc7', BRX = 'de5bf72a-d711-4e47-af26-65e3012a5dc7', BTX = 'de5bf729-d711-4e47-af26-65e3012a5dc7';
+const ble = { dev: null, rx: null, brx: null, state: 'off', busy: false, pending: null, big: null, live: null, syncMsg: '' };
+const LOG = [];
+const hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join(' ');
+function log(m) { LOG.unshift(`[${new Date().toLocaleTimeString()}] ${m}`); if (LOG.length > 400) LOG.pop(); const el = $('#log'); if (el) el.textContent = LOG.join('\n'); }
+function packet(cmd, payload = []) { const b = new Uint8Array(16); b[0] = cmd; payload.forEach((v, i) => { b[i + 1] = v & 255; }); let s = 0; for (let i = 0; i < 15; i++) s += b[i]; b[15] = s & 255; return b; }
+async function write(ch, data) {
+  if (ch.properties && ch.properties.writeWithoutResponse && ch.writeValueWithoutResponse) return ch.writeValueWithoutResponse(data);
+  if (ch.writeValueWithResponse) return ch.writeValueWithResponse(data);
+  return ch.writeValue(data);
+}
+const bytes = ev => { const v = ev.target.value; return new Uint8Array(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength)); };
+function request(cmd, payload, onPacket, timeout = 4000) {
+  return new Promise(resolve => {
+    if (!ble.rx) return resolve(null);
+    let timer;
+    const done = v => { clearTimeout(timer); if (ble.pending && ble.pending.cmd === cmd) ble.pending = null; resolve(v); };
+    timer = setTimeout(() => { log(`Sin respuesta a 0x${cmd.toString(16)}`); done(null); }, timeout);
+    ble.pending = { cmd, onPacket: onPacket || (b => b), done, touch: () => { clearTimeout(timer); timer = setTimeout(() => done(null), timeout); } };
+    const p = packet(cmd, payload); log('→ ' + hex(p));
+    write(ble.rx, p).catch(e => { log('Error al escribir: ' + e.message); done(null); });
+  });
+}
+function onTx(ev) {
+  const b = bytes(ev); log('← ' + hex(b));
+  if (b[0] === 0x69) return onLive(b);
+  const p = ble.pending;
+  if (p && (b[0] & 0x7f) === p.cmd) {
+    if (b[0] & 0x80) { log('El anillo respondió con error'); return p.done(null); }
+    p.touch();
+    const r = p.onPacket(b);
+    if (r !== undefined) p.done(r);
+  }
+}
+function bigRequest(type) {
+  return new Promise(resolve => {
+    if (!ble.brx) return resolve(null);
+    let buf = [], need = null, timer;
+    const done = v => { clearTimeout(timer); ble.big = null; resolve(v); };
+    const arm = () => { clearTimeout(timer); timer = setTimeout(() => { log('Fin de espera de datos grandes 0x' + type.toString(16)); done(buf.length ? Uint8Array.from(buf) : null); }, 6000); };
+    arm();
+    ble.big = b => {
+      if (need === null) { if (b[0] !== 0xbc || b[1] !== type) return; need = (b[2] | (b[3] << 8)) + 6; }
+      for (const x of b) buf.push(x);
+      arm();
+      if (buf.length >= need) done(Uint8Array.from(buf));
+    };
+    const req = new Uint8Array([0xbc, type, 0x01, 0x00, 0xff, 0x00, 0xff]); log('→ ' + hex(req));
+    write(ble.brx, req).catch(e => { log('Error: ' + e.message); done(null); });
+  });
+}
+function onBig(ev) { const b = bytes(ev); log('⇐ ' + hex(b).slice(0, 96) + (b.length > 32 ? '…' : '')); if (ble.big) ble.big(b); }
+function setConn(state) { ble.state = state; render(); }
+async function connect(any) {
+  if (!navigator.bluetooth) return showNoBt();
+  try {
+    ble.state = 'busy'; renderDockAndAction();
+    const opts = any ? { acceptAllDevices: true, optionalServices: [SVC, BSVC] }
+      : { filters: [{ namePrefix: 'LESR' }, { namePrefix: 'R0' }, { namePrefix: 'R1' }, { namePrefix: 'RT' }, { namePrefix: 'COLMI' }, { services: [SVC] }], optionalServices: [SVC, BSVC] };
+    const d = await navigator.bluetooth.requestDevice(opts);
+    await attach(d);
+  } catch (e) { log('Conexión cancelada: ' + e.message); setConn('off'); if (!/cancel/i.test(e.message)) toast('No se pudo conectar'); }
+}
+async function attach(d) {
+  ble.dev = d; ble.state = 'busy'; render();
+  d.addEventListener('gattserverdisconnected', onDisc);
+  const srv = await d.gatt.connect();
+  const s = await srv.getPrimaryService(SVC);
+  ble.rx = await s.getCharacteristic(RX);
+  const tx = await s.getCharacteristic(TX);
+  await tx.startNotifications(); tx.addEventListener('characteristicvaluechanged', onTx);
+  try {
+    const bs = await srv.getPrimaryService(BSVC);
+    ble.brx = await bs.getCharacteristic(BRX);
+    const btx = await bs.getCharacteristic(BTX);
+    await btx.startNotifications(); btx.addEventListener('characteristicvaluechanged', onBig);
+  } catch (e) { log('Este anillo no tiene canal de datos grandes'); ble.brx = null; }
+  S.device = { name: d.name || 'Anillo', id: d.id }; save();
+  ble.state = 'on'; toast('Anillo conectado'); closeModal(); render();
+  sync();
+}
+function onDisc() { log('Anillo desconectado'); stopLive(true); ble.rx = ble.brx = null; ble.pending = null; ble.state = 'off'; ble.busy = false; ble.syncMsg = ''; render(); }
+function disconnect() { stopLive(); if (ble.dev && ble.dev.gatt.connected) ble.dev.gatt.disconnect(); }
+async function tryReconnect() {
+  if (DEMO || !navigator.bluetooth || !navigator.bluetooth.getDevices || !S.device) return;
+  try {
+    const list = await navigator.bluetooth.getDevices();
+    const d = list.find(x => x.id === S.device.id) || list.find(x => (x.name || '') === S.device.name);
+    if (d) { log('Reconectando con ' + (d.name || 'anillo')); await attach(d); }
+  } catch (e) { log('Reconexión automática no disponible: ' + e.message); ble.state = 'off'; render(); }
+}
+
+/* ----- lectura del historial ----- */
+async function setTime() { const d = new Date(); await request(0x01, [toBcd(d.getFullYear() % 100), toBcd(d.getMonth() + 1), toBcd(d.getDate()), toBcd(d.getHours()), toBcd(d.getMinutes()), toBcd(d.getSeconds()), 1], b => b, 2000); }
+async function readBattery() { const r = await request(0x03, [], b => b, 2500); if (r) { S.battery = { level: r[1], charging: !!r[2], t: Date.now() }; } }
+async function syncHR(k) {
+  const d = keyDate(k); const ts = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 1000;
+  const vals = []; let size = 0, range = 5;
+  const r = await request(0x15, [ts & 255, (ts >> 8) & 255, (ts >> 16) & 255, (ts >>> 24) & 255], b => {
+    if (b[1] === 255) return 'none';
+    if (b[1] === 0) { size = b[2]; range = b[3] || 5; return size ? undefined : 'none'; }
+    const from = b[1] === 1 ? 6 : 2; for (let i = from; i < 15; i++) vals.push(b[i]);
+    if (b[1] >= size - 1) return 'ok';
+  }, 5000);
+  if (vals.length && vals.some(v => v > 0)) { const n = Math.ceil(1440 / range); const arr = new Array(n).fill(0); vals.slice(0, n).forEach((v, i) => { arr[i] = v; }); day(k).hr = arr; day(k).hrRange = range; }
+  return r;
+}
+async function syncSteps(offset) {
+  let newCal = false; const items = [];
+  await request(0x43, [offset, 0x0f, 0x00, 0x5f, 0x01], b => {
+    if (b[1] === 255) return 'none';
+    if (b[1] === 240) { newCal = b[3] === 1; return; }
+    items.push({ k: `${2000 + bcd(b[1])}-${pad(bcd(b[2]))}-${pad(bcd(b[3]))}`, q: b[4], cal: (b[7] | (b[8] << 8)) * (newCal ? 10 : 1), steps: b[9] | (b[10] << 8), dist: b[11] | (b[12] << 8) });
+    if (b[5] >= b[6] - 1) return 'ok';
+  }, 5000);
+  const seen = new Set();
+  items.forEach(it => {
+    if (it.q >= 96 || !/^\d{4}-\d\d-\d\d$/.test(it.k)) return;
+    const D = day(it.k);
+    if (!seen.has(it.k)) { seen.add(it.k); D.steps = new Array(96).fill(0); D.cal = new Array(96).fill(0); D.dist = new Array(96).fill(0); }
+    D.steps[it.q] = it.steps; D.cal[it.q] = it.cal; D.dist[it.q] = it.dist;
+  });
+}
+async function syncSlots(cmd, daysAgo, field) {
+  const vals = []; let total = 0;
+  await request(cmd, [daysAgo], b => {
+    if (b[1] === 255) return 'none';
+    if (b[1] === 0) { total = b[2]; return total ? undefined : 'none'; }
+    const from = b[1] === 1 ? 3 : 2; for (let i = from; i < 15; i++) vals.push(b[i]);
+    if (b[1] >= total - 1) return 'ok';
+  }, 4000);
+  if (vals.some(v => v > 0)) { const arr = vals.slice(0, 48); while (arr.length < 48) arr.push(0); day(addDays(todayKey(), -daysAgo))[field] = arr; }
+}
+function parseSleep(buf) {
+  if (!buf || buf.length < 8) return 0;
+  const len = buf[2] | (buf[3] << 8); if (len < 2) return 0;
+  const n = buf[6]; let i = 7, got = 0;
+  for (let d = 0; d < n && i + 6 <= buf.length; d++) {
+    const ago = buf[i++], bytesN = buf[i++];
+    const st = buf[i] | (buf[i + 1] << 8), en = buf[i + 2] | (buf[i + 3] << 8); i += 4;
+    const stages = [];
+    for (let j = 4; j < bytesN && i + 1 < buf.length; j += 2) { stages.push([buf[i], buf[i + 1]]); i += 2; }
+    if (stages.length) { day(addDays(todayKey(), -ago)).sleep = { start: st > en ? st - 1440 : st, end: en, stages }; got++; }
+  }
+  return got;
+}
+function parseSpo2(buf) {
+  if (!buf || buf.length < 10) return;
+  const len = buf[2] | (buf[3] << 8); let i = 6;
+  while (i - 6 < len && i + 49 <= buf.length) {
+    const ago = buf[i++]; const hrs = [];
+    for (let h = 0; h < 24; h++) { hrs.push([buf[i], buf[i + 1]]); i += 2; }
+    if (hrs.some(x => x[0] > 0)) day(addDays(todayKey(), -ago)).spo2 = hrs;
+  }
+}
+async function sync() {
+  if (!ble.rx || ble.busy) return;
+  ble.busy = true; ble.syncMsg = 'Sincronizando…'; render();
+  try {
+    await setTime(); await readBattery();
+    await request(0x16, [2, 1, S.settings.interval], b => b, 1500);
+    await request(0x38, [2, 1], b => b, 1200);
+    await request(0x36, [2, 1], b => b, 1200);
+    await request(0x2c, [2, 1], b => b, 1200);
+    const days = S.lastSync ? clamp(Math.ceil((Date.now() - S.lastSync) / 864e5) + 1, 2, 7) : 7;
+    for (let a = 0; a < days; a++) {
+      ble.syncMsg = `Leyendo ${a === 0 ? 'hoy' : a === 1 ? 'ayer' : 'hace ' + a + ' días'}…`; renderDockAndAction(); renderSyncLine();
+      await syncHR(addDays(todayKey(), -a));
+      await syncSteps(a);
+      await syncSlots(0x37, a, 'stress');
+      await syncSlots(0x39, a, 'hrv');
+    }
+    if (ble.brx) {
+      ble.syncMsg = 'Leyendo sueño…'; renderSyncLine();
+      const n = parseSleep(await bigRequest(0x27)); log(`Noches de sueño recibidas: ${n}`);
+      ble.syncMsg = 'Leyendo oxígeno…'; renderSyncLine();
+      parseSpo2(await bigRequest(0x2a));
+    }
+    S.lastSync = Date.now(); save(); toast('Datos actualizados');
+  } catch (e) { log('Error de sincronización: ' + e.message); toast('La sincronización se cortó'); }
+  ble.busy = false; ble.syncMsg = ''; render();
+}
+
+/* ----- medidas en directo ----- */
+function startLive(type, mode) {
+  if (DEMO) return demoLive(type, mode);
+  if (!ble.rx) { toast('Conecta el anillo primero'); return; }
+  stopLive(true);
+  ble.live = { type, mode: mode || 'spot', val: null, samples: [], start: Date.now() };
+  ble.live.keep = setInterval(() => ble.rx && write(ble.rx, packet(0x1e, [0x33])).catch(() => {}), 10000);
+  if (mode !== 'workout') ble.live.end = setTimeout(() => stopLive(), type === 1 ? 45000 : 40000);
+  write(ble.rx, packet(0x69, [type, 1])).catch(e => log(e.message));
+  render();
+}
+function onLive(b) {
+  const L = ble.live; if (!L) return;
+  if (b[2]) { log('Error de medida ' + b[2] + ' (¿llevas el anillo puesto?)'); return; }
+  if (b[3] > 0) { L.val = b[3]; L.samples.push([Date.now(), b[3]]); if (L.mode === 'spot' && L.type === 1 && L.samples.length >= 6) stopLive(); else render(); }
+}
+function stopLive(silent) {
+  const L = ble.live; if (!L) return;
+  clearInterval(L.keep); clearTimeout(L.end); clearInterval(L.demo);
+  if (ble.rx) write(ble.rx, packet(0x6a, [L.type, 0, 0])).catch(() => {});
+  ble.live = null;
+  if (L.val) {
+    if (L.mode === 'workout') {
+      const mins = (Date.now() - L.start) / 60000;
+      if (mins >= 2) { const hr = L.samples.map(s => s[1]); S.workouts.push({ start: L.start, end: Date.now(), avg: avg(hr), max: Math.max(...hr), samples: L.samples.filter((s, i) => i % 3 === 0) }); S.workouts = S.workouts.slice(-60); toast('Entreno guardado'); }
+      else if (!silent) toast('Entreno demasiado corto para guardarlo');
+    } else {
+      const v = L.type === 1 ? Math.round(avg(L.samples.slice(-4).map(s => s[1]))) : L.val;
+      S.spots.push({ t: Date.now(), type: L.type, v }); S.spots = S.spots.slice(-300);
+      if (!silent) toast(L.type === 1 ? `Pulso: ${v} lpm` : `SpO₂: ${v} %`);
+    }
+    save();
+  }
+  render();
+}
+function demoLive(type, mode) {
+  stopLive(true);
+  const L = ble.live = { type, mode: mode || 'spot', val: null, samples: [], start: Date.now() };
+  let n = 0;
+  L.demo = setInterval(() => { n++; const v = type === 1 ? (mode === 'workout' ? 118 + Math.round(Math.random() * 20) : 60 + Math.round(Math.random() * 6)) : 97 + Math.round(Math.random() * 2); L.val = v; L.samples.push([Date.now(), v]); if (mode !== 'workout' && n >= 6) stopLive(); else render(); }, 1200);
+  render();
+}
+
+/* ============ cálculos ============ */
+function hrAt(k, minute) {
+  let kk = k; while (minute < 0) { minute += 1440; kk = addDays(kk, -1); } while (minute >= 1440) { minute -= 1440; kk = addDays(kk, 1); }
+  const D = S.days[kk]; if (!D || !D.hr) return 0; const r = D.hrRange || 5; return D.hr[Math.floor(minute / r)] || 0;
+}
+function nightWin(k) { const sl = S.days[k] && S.days[k].sleep; return sl ? [sl.start, sl.end] : [0, 360]; }
+function nightHR(k) { const [a, b] = nightWin(k); const out = []; for (let m = a; m < b; m += 5) { const v = hrAt(k, m); if (v > 25) out.push({ m, v }); } return out; }
+function rhr(k) { const n = nightHR(k).map(x => x.v).sort((a, b) => a - b); if (n.length < 4) return null; return avg(n.slice(0, Math.max(3, Math.round(n.length * 0.1)))); }
+function minHR(k) { const n = nightHR(k); if (!n.length) return null; return n.reduce((a, b) => b.v < a.v ? b : a); }
+function slotAt(k, field, minute) { let kk = k; if (minute < 0) { minute += 1440; kk = addDays(k, -1); } const A = S.days[kk] && S.days[kk][field]; return A ? (A[Math.floor(minute / 30)] || 0) : 0; }
+function hrv(k) { const [a, b] = nightWin(k); const v = []; for (let m = a; m < b; m += 30) { const x = slotAt(k, 'hrv', m); if (x > 0) v.push(x); } if (v.length) return avg(v); const D = S.days[k]; return D && D.hrv ? avg(D.hrv.filter(x => x > 0)) : null; }
+const STAGE = { 2: 'light', 3: 'deep', 4: 'rem', 5: 'awake' };
+function sleepInfo(k) {
+  const sl = S.days[k] && S.days[k].sleep; if (!sl || !sl.stages || !sl.stages.length) return null;
+  const t = { light: 0, deep: 0, rem: 0, awake: 0 }; sl.stages.forEach(([ty, mi]) => { if (STAGE[ty]) t[STAGE[ty]] += mi; });
+  const asleep = t.light + t.deep + t.rem; if (asleep < 60) return null;
+  const inBed = Math.max(sl.end - sl.start, asleep + t.awake); const eff = inBed ? asleep / inBed : 0; const mid = (sl.start + sl.end) / 2;
+  const firstAwake = sl.stages[0] && sl.stages[0][0] === 5 ? sl.stages[0][1] : 0;
+  const f = { total: clamp(asleep / 450, 0, 1), eff: clamp((eff - 0.7) / 0.22, 0, 1), rest: clamp(1 - t.awake / 60, 0, 1), rem: clamp(t.rem / 90, 0, 1), deep: clamp(t.deep / 75, 0, 1), latency: clamp(1 - (firstAwake - 15) / 45, 0, 1), timing: 1 - clamp((Math.abs(mid - 180) - 60) / 150, 0, 1) };
+  const score = Math.round(100 * (f.total * .3 + f.eff * .12 + f.rest * .1 + f.rem * .14 + f.deep * .14 + f.latency * .08 + f.timing * .12));
+  return Object.assign({ start: sl.start, end: sl.end, stages: sl.stages, asleep, inBed, eff, score, f }, t);
+}
+function actInfo(k) {
+  const D = S.days[k]; if (!D || !D.steps) return null;
+  const steps = sum(D.steps); let cal = sum(D.cal); if (cal > 20000) cal = cal / 1000; const dist = sum(D.dist);
+  const hours = new Array(24).fill(0); D.steps.forEach((v, i) => { hours[Math.floor(i / 4)] += v; });
+  const activeHours = hours.slice(8, 21).filter(v => v >= 250).length;
+  let idle = 0, run = 0; for (let h = 9; h < 21; h++) { if (hours[h] < 100) { run++; idle = Math.max(idle, run); } else run = 0; }
+  const activeMin = D.steps.filter(v => v >= 400).length * 15;
+  const intense = (D.hr || []).filter(v => v >= 110).length * (D.hrRange || 5);
+  const goal = S.settings.goal || 10000;
+  const f = { active: clamp(activeMin / 60, 0, 1), hourly: clamp(activeHours / 10, 0, 1), goal: clamp(steps / goal, 0, 1), freq: clamp(trainDays(k) / 3, 0, 1), volume: clamp(intense / 45, 0, 1), recovery: clamp(1 - (intense - 90) / 90, 0, 1) };
+  const score = Math.round(100 * (f.goal * .35 + f.hourly * .2 + f.active * .15 + f.freq * .1 + f.volume * .1 + f.recovery * .1));
+  return { steps, cal, dist, hours, idle, activeMin, intense, f, score, goal };
+}
+function trainDays(k) { let n = 0; for (let i = 0; i < 7; i++) { const D = S.days[addDays(k, -i)]; if (D && D.hr && D.hr.filter(v => v >= 110).length >= 4) n++; } return n; }
+function stressInfo(k) {
+  const A = S.days[k] && S.days[k].stress; if (!A || !A.some(v => v > 0)) return null;
+  const pts = A.map((v, i) => ({ m: i * 30, v })).filter(x => x.v > 0);
+  const eps = []; pts.filter(p => p.v >= 60).forEach(p => { const l = eps[eps.length - 1]; if (l && p.m - l.end <= 0) { l.end = p.m + 30; l.max = Math.max(l.max, p.v); } else eps.push({ start: p.m, end: p.m + 30, max: p.v }); });
+  const lv = { relax: 0, normal: 0, mid: 0, high: 0 }; pts.forEach(p => { lv[p.v >= 80 ? 'high' : p.v >= 60 ? 'mid' : p.v >= 30 ? 'normal' : 'relax'] += 30; });
+  return { pts, eps, lv, highMin: pts.filter(p => p.v >= 60).length * 30, now: pts[pts.length - 1], avg: avg(pts.map(p => p.v)), max: pts.reduce((a, b) => b.v > a.v ? b : a) };
+}
+const stressWord = v => v >= 80 ? 'Alto' : v >= 60 ? 'Medio' : v >= 30 ? 'Normal' : 'Relajado';
+const stressCol = v => v >= 80 ? '#BF5AF2' : v >= 60 ? '#FFD36B' : v >= 30 ? '#7EE8A0' : '#64D2FF';
+function base(k, fn, n = 14) { const v = []; for (let i = 1; i <= n; i++) { const x = fn(addDays(k, -i)); if (x != null) v.push(x); } return { mean: avg(v), n: v.length, sd: v.length > 2 ? Math.sqrt(avg(v.map(x => (x - avg(v)) ** 2))) : null }; }
+const memo = new Map();
+function cached(key, fn) { if (!memo.has(key)) memo.set(key, fn()); return memo.get(key); }
+function readiness(k) {
+  return cached('r' + k, () => {
+    const r = rhr(k), h = hrv(k), s = sleepInfo(k);
+    if (r == null && h == null && !s) return null;
+    const bR = base(k, rhr), bH = base(k, hrv), bS = base(k, x => { const i = sleepInfo(x); return i ? i.asleep : null; }, 14);
+    const c = {};
+    if (r != null) c.rhr = bR.mean != null && bR.n >= 3 ? clamp(1 - (r - bR.mean) / 8, 0, 1) : clamp(1 - (r - 52) / 25, 0, 1);
+    if (h != null) c.hrv = bH.mean != null && bH.n >= 3 ? clamp(0.7 + (h - bH.mean) / (bH.mean * 0.5), 0, 1) : clamp(h / 60, 0, 1);
+    if (s) c.sleep = s.score / 100;
+    if (bS.mean != null) c.sleepBal = clamp(bS.mean / 450, 0, 1);
+    const ya = actInfo(addDays(k, -1)), bA = base(addDays(k, -1), x => { const a = actInfo(x); return a ? a.steps : null; }, 7);
+    if (ya) c.load = bA.mean ? clamp(1 - Math.max(0, ya.steps / bA.mean - 1.3) * 0.8, 0.4, 1) : 0.85;
+    const ys = stressInfo(addDays(k, -1)); if (ys) c.stress = clamp(1 - ys.highMin / 240, 0, 1);
+    const w = { rhr: .22, hrv: .22, sleep: .2, sleepBal: .12, load: .12, stress: .12 };
+    let sw = 0, sv = 0; for (const x in c) { sw += w[x]; sv += w[x] * c[x]; }
+    return { score: Math.round(100 * sv / sw), c, r, h, s, bR, bH, calibrating: Math.min(bR.n, bH.n) < 7 };
+  });
+}
+function monitor(k) {
+  const R = readiness(k), sig = [];
+  if (R && R.bR.n >= 5 && R.r != null && R.r - R.bR.mean >= 5) sig.push({ name: 'FC en reposo', txt: `+${Math.round(R.r - R.bR.mean)} lpm sobre tu media` });
+  if (R && R.bH.n >= 5 && R.h != null && R.h < R.bH.mean * 0.75) sig.push({ name: 'VFC', txt: `${Math.round(100 - R.h / R.bH.mean * 100)} % por debajo de tu media` });
+  const st = stressInfo(k); const acute = st ? st.eps.filter(e => e.max >= 80) : [];
+  const sl = sleepInfo(k), bS = base(k, x => { const i = sleepInfo(x); return i ? i.awake : null; });
+  const restless = sl && bS.n >= 5 && sl.awake > bS.mean * 1.8 && sl.awake > 30;
+  if (restless) sig.push({ name: 'Sueño', txt: 'mucho más inquieto de lo normal' });
+  return { sig, acute, alert: sig.length >= 2, R };
+}
+function lab(score) { return score >= 85 ? ['Óptima', '#7EE8A0', 'rgba(52,199,89,.16)'] : score >= 70 ? ['Buena', '#7EE8A0', 'rgba(52,199,89,.16)'] : score >= 60 ? ['Aceptable', '#FFD36B', 'rgba(255,211,107,.14)'] : ['Presta atención', '#FFB454', 'rgba(255,149,0,.16)']; }
+function tone(v) { return v >= .85 ? ['Óptimo', '#7EE8A0', 'rgba(52,199,89,.16)', '#34C759'] : v >= .7 ? ['Bueno', '#7EE8A0', 'rgba(52,199,89,.16)', '#34C759'] : v >= .55 ? ['Regular', '#FFD36B', 'rgba(255,211,107,.14)', '#FFD36B'] : ['Presta atención', '#FFB454', 'rgba(255,149,0,.16)', '#FF9500']; }
+function cycleInfo() {
+  if (!S.settings.cycle) return null;
+  const p = S.cycle.periods.slice().sort(); if (!p.length) return { none: true };
+  const last = p[p.length - 1]; let len = 28;
+  if (p.length >= 2) { const d = []; for (let i = 1; i < p.length; i++) { const x = (keyDate(p[i]) - keyDate(p[i - 1])) / 864e5; if (x >= 20 && x <= 45) d.push(x); } if (d.length) len = Math.round(avg(d.slice(-6))); }
+  const n = Math.round((keyDate(todayKey()) - keyDate(last)) / 864e5) + 1; const ov = len - 14;
+  const phase = n <= 5 ? 'Menstrual' : n < ov - 1 ? 'Folicular' : n <= ov + 1 ? 'Ovulatoria' : 'Lútea';
+  return { day: n, len, phase, next: addDays(last, len), fertile: [addDays(last, ov - 5), addDays(last, ov)], last, ov };
+}
+function vo2(k) { const age = Number(S.settings.age); const b = base(addDays(k, 1), rhr, 7); if (!age || !b.mean) return null; const max = 208 - 0.7 * age; return 15.3 * max / b.mean; }
+
+/* ============ dibujo ============ */
+let gid = 0;
+function rings(size, list, sw, gap = 4) {
+  const c = size / 2; let s = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true" style="transform:rotate(-90deg);flex:none"><defs>`;
+  const ids = list.map(() => 'g' + (++gid));
+  list.forEach((r, i) => { s += `<linearGradient id="${ids[i]}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${r.c1}"/><stop offset="1" stop-color="${r.c2}"/></linearGradient>`; });
+  s += '</defs>';
+  list.forEach((r, i) => { const rad = c - sw / 2 - i * (sw + gap); const C = 2 * Math.PI * rad; s += `<circle cx="${c}" cy="${c}" r="${rad}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="${sw}"/>`; if (r.pct > 0) s += `<circle cx="${c}" cy="${c}" r="${rad}" fill="none" stroke="url(#${ids[i]})" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(C * clamp(r.pct, 0, 1)).toFixed(1)} ${C.toFixed(1)}"/>`; });
+  return s + '</svg>';
+}
+function area(pts, color, h = 90, opts = {}) {
+  if (pts.length < 2) return `<div class="empty">Aún no hay suficientes datos</div>`;
+  const W = 320, ys = pts.map(p => p.y); let lo = opts.lo ?? Math.min(...ys), hi = opts.hi ?? Math.max(...ys); if (hi - lo < 4) { hi += 2; lo -= 2; }
+  const X = p => (p.x * W).toFixed(1), Y = p => (h - 6 - (p.y - lo) / (hi - lo) * (h - 14)).toFixed(1);
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p)} ${Y(p)}`).join(' ');
+  const id = 'a' + (++gid);
+  let dot = ''; if (opts.dot) { const p = opts.dot; dot = `<circle cx="${X(p)}" cy="${Y(p)}" r="5" fill="#fff"/><circle cx="${X(p)}" cy="${Y(p)}" r="11" fill="${color}" opacity=".3"/>`; }
+  return `<svg width="100%" height="${h}" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none" aria-hidden="true" style="display:block"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".45"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${W} ${h} L0 ${h} Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${dot}</svg>`;
+}
+function segs(v, col) { const on = Math.round(clamp(v, 0, 1) * 10); return `<div class="segs">${Array.from({ length: 10 }, (_, i) => `<i style="${i < on ? 'background:' + col : ''}"></i>`).join('')}</div>`; }
+function contribs(list) { return list.filter(x => x[1] != null).map(([name, v]) => { const t = tone(v); return `<div class="contrib"><div class="row between"><span class="s15 b">${esc(name)}</span><span class="status" style="color:${t[1]};background:${t[2]}">${t[0]}</span></div>${segs(v, t[3])}</div>`; }).join(''); }
+const glow = c => `<div class="glow" style="background:radial-gradient(circle,${c},transparent 70%)"></div>`;
+const ICON = {
+  hoy: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  sueno: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+  actividad: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"/></svg>',
+  salud: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',
+  asesor: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>',
+  back: '<svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2L2 8l6 6"/></svg>',
+  next: '<svg width="9" height="15" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>',
+  heart: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#FF453A" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>',
+  shield: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M12 8v4M12 15.5v.5"/></svg>',
+  walk: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6-3-3 2-5 4 3h3M7 12l-2 3"/></svg>',
+  dumbbell: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>',
+  sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/></svg>',
+  wave: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12h3l2-4 3 8 3-6 2 2h5"/></svg>',
+  lock: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+};
+const BG = {
+  hoy: 'radial-gradient(520px 420px at 90% 4%,rgba(94,92,230,.42),transparent 62%),radial-gradient(460px 460px at -10% 30%,rgba(48,176,199,.26),transparent 60%),radial-gradient(520px 420px at 110% 62%,rgba(255,149,0,.16),transparent 60%),radial-gradient(480px 400px at 0% 95%,rgba(52,199,89,.14),transparent 60%),#07090D',
+  sueno: 'radial-gradient(560px 460px at 50% 6%,rgba(94,92,230,.45),transparent 62%),radial-gradient(460px 460px at -10% 42%,rgba(100,210,255,.18),transparent 60%),radial-gradient(520px 420px at 110% 74%,rgba(191,90,242,.2),transparent 60%),#07090D',
+  actividad: 'radial-gradient(560px 460px at 50% 6%,rgba(255,149,0,.34),transparent 62%),radial-gradient(460px 460px at -10% 44%,rgba(255,59,48,.14),transparent 60%),radial-gradient(520px 420px at 110% 72%,rgba(52,199,89,.14),transparent 60%),#07090D',
+  salud: 'radial-gradient(520px 420px at 80% 6%,rgba(255,59,48,.26),transparent 62%),radial-gradient(460px 460px at -10% 36%,rgba(191,90,242,.2),transparent 60%),radial-gradient(520px 420px at 110% 70%,rgba(48,176,199,.16),transparent 60%),#07090D',
+  disp: 'radial-gradient(560px 460px at 50% 8%,rgba(52,199,89,.3),transparent 62%),radial-gradient(460px 460px at -10% 45%,rgba(48,176,199,.2),transparent 60%),radial-gradient(520px 420px at 110% 70%,rgba(94,92,230,.22),transparent 60%),#07090D',
+  estres: 'radial-gradient(560px 460px at 50% 8%,rgba(191,90,242,.36),transparent 62%),radial-gradient(460px 460px at -10% 46%,rgba(48,176,199,.2),transparent 60%),#07090D',
+  ciclo: 'radial-gradient(520px 440px at 50% 10%,rgba(255,45,146,.32),transparent 62%),radial-gradient(460px 460px at 110% 48%,rgba(191,90,242,.2),transparent 60%),#07090D',
+  asesor: 'radial-gradient(520px 420px at 50% 30%,rgba(143,200,255,.3),transparent 62%),radial-gradient(420px 380px at 100% 60%,rgba(191,90,242,.28),transparent 60%),#07090D',
+  anillo: 'radial-gradient(520px 420px at 50% 6%,rgba(125,123,255,.34),transparent 62%),radial-gradient(460px 460px at 110% 52%,rgba(48,176,199,.16),transparent 60%),#07090D'
+};
+
+/* ============ estado de la interfaz ============ */
+const ui = { tab: 'hoy', page: null, day: todayKey(), hrSel: null, rep: 0 };
+function go(tab, page) { ui.tab = tab; ui.page = page || null; if (!page) ui.day = todayKey(); window.scrollTo(0, 0); render(); }
+
+/* ============ pantallas ============ */
+function connPill() {
+  if (DEMO) return `<button class="pill tap" data-a="openAnillo" style="height:44px;padding:0 14px;background:rgba(255,211,107,.14);border:1px solid rgba(255,211,107,.3);color:#FFD36B">Ejemplo</button>`;
+  const st = ble.state, bat = S.battery ? `${S.battery.level} %` : '';
+  const c = st === 'on' ? '#34C759' : st === 'busy' ? '#FFD36B' : '#5D6470';
+  const label = ble.busy ? 'Sincronizando' : st === 'on' ? `Anillo · ${bat}` : st === 'busy' ? 'Conectando…' : 'Conectar';
+  return `<button class="pill tap" data-a="${st === 'off' && !S.device ? 'connect' : 'openAnillo'}" aria-label="Tu anillo: ${esc(label)}" style="height:44px;padding:0 14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)"><span class="dot" style="background:${c};box-shadow:0 0 10px ${c}"></span>${esc(label)}</button>`;
+}
+function header(sub, title, right) { return `<div class="row between" style="align-items:flex-end"><div><div class="s13 mut">${esc(sub)}</div><h1>${esc(title)}</h1></div>${right || ''}</div>`; }
+function backBtn(label, a) { return `<button class="back tap" data-a="${a || 'back'}">${ICON.back}${esc(label)}</button>`; }
+function dayNav() { const t = todayKey(); return `<div class="daynav"><button data-a="prevDay" aria-label="Día anterior">${ICON.back}Antes</button><button data-a="nextDay" aria-label="Día siguiente" ${ui.day >= t ? 'disabled' : ''}>Después${ICON.next}</button></div>`; }
+function syncLine() { return ble.busy ? `<div id="syncline" class="s13" style="margin-top:12px;color:#C2E0FF">${esc(ble.syncMsg)}</div>` : `<div id="syncline"></div>`; }
+function renderSyncLine() { const el = $('#syncline'); if (el) el.outerHTML = syncLine(); }
+
+function lastHR() {
+  const sp = S.spots.filter(s => s.type === 1).slice(-1)[0];
+  const k = todayKey(), D = S.days[k]; let lg = null;
+  if (D && D.hr) { const r = D.hrRange || 5; for (let i = D.hr.length - 1; i >= 0; i--) if (D.hr[i] > 0) { const d = keyDate(k); d.setMinutes(i * r); if (d.getTime() > Date.now()) continue; lg = { t: d.getTime(), v: D.hr[i] }; break; } }
+  if (sp && (!lg || sp.t > lg.t)) return { t: sp.t, v: sp.v };
+  return lg;
+}
+
+function vHoy() {
+  const k = todayKey(); const R = readiness(k), sl = sleepInfo(k), ac = actInfo(k), st = stressInfo(k), M = monitor(k), cy = cycleInfo();
+  const h = new Date().getHours(); const greet = h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches';
+  const name = S.settings.name.trim();
+  let html = `<div class="row" style="gap:12px"><div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#5E5CE6,#30B0C7);display:flex;align-items:center;justify-content:center;font:600 17px Sora;flex:none">${esc((name[0] || '·').toUpperCase())}</div><div class="grow"><div class="s13 mut">${esc(longDate(k))} · ${greet}</div><h1 style="font-size:26px">${esc(name || 'Hoy')}</h1></div>${connPill()}</div>${syncLine()}`;
+  if (!hasData()) {
+    html += `<div class="card hero fade" style="margin-top:22px;text-align:center">${glow('rgba(125,123,255,.35)')}<div class="rel"><div class="num" style="font-size:22px">Aún no hay datos</div><p class="mut s15" style="margin:8px 0 16px">Conecta tu anillo y la app descargará lo que ha guardado estos días: sueño, pulso, pasos y estrés.</p><button class="btn full" data-a="connect">Conectar anillo</button><button class="ghost" style="width:100%;margin-top:10px" data-a="demo">Ver con datos de ejemplo</button></div></div>`;
+    return html;
+  }
+  const rs = R ? R.score : null, L = rs != null ? lab(rs) : null;
+  html += `<button class="card hero tap fade" data-a="openDisp" style="display:block;width:100%;margin-top:22px;text-align:left;color:inherit;font:inherit">${glow('rgba(52,199,89,.3)')}<div class="rel row between"><div><div class="s15 b mut">Disposición</div><div class="big" style="font-size:92px;margin-top:4px">${rs ?? '–'}</div>${L ? `<span class="pill" style="margin-top:8px;color:${L[1]};background:${L[2]}">${L[0]}${R.calibrating ? ' · calibrando' : ''}</span>` : '<span class="pill mut" style="margin-top:8px;background:rgba(255,255,255,.08)">Sin datos de anoche</span>'}</div>${rings(150, [{ pct: (rs || 0) / 100, c1: '#A6F4C5', c2: '#34C759' }, { pct: (sl ? sl.score : 0) / 100, c1: '#C4C2FF', c2: '#5E5CE6' }, { pct: (ac ? ac.score : 0) / 100, c1: '#FFD08A', c2: '#FF9500' }], 12)}</div>
+  <div class="rel g3" style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)">${[['Disposición', '#34C759', rs], ['Sueño', '#7D7BFF', sl && sl.score], ['Actividad', '#FF9500', ac && ac.score]].map(([n, c, v]) => `<div><div class="row s12 mut" style="gap:6px"><span class="dot" style="background:${c}"></span>${n}</div><div class="num" style="font-size:22px">${v ?? '–'}</div></div>`).join('')}</div></button>`;
+  const lh = lastHR();
+  html += `<div class="g2" style="margin-top:12px"><button class="card tap" data-a="openFC" style="text-align:left;font:inherit;color:inherit">${glow('rgba(255,69,58,.3)')}<div class="rel s13 b" style="color:#FF8A82">Pulso</div><div class="rel num" style="font-size:34px">${lh ? lh.v : '–'}<span class="s13 mut" style="font-weight:400"> lpm</span></div><svg class="rel" width="100%" height="28" viewBox="0 0 130 30" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#FF453A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="0,18 24,18 32,18 38,6 44,28 50,14 56,18 84,18 92,18 98,4 104,28 110,14 116,18 130,18" vector-effect="non-scaling-stroke"/></svg><div class="rel s12 mut">${lh ? ago(lh.t) : 'Sin medidas hoy'}</div></button>
+  <button class="card tap" data-a="openEstres" style="text-align:left;font:inherit;color:inherit">${glow('rgba(191,90,242,.32)')}<div class="rel s13 b" style="color:#D49AF2">Estrés</div><div class="rel num" style="font-size:26px;margin-top:6px">${st ? stressWord(st.now.v) : '–'}</div>${st ? `<div class="rel" style="height:10px;border-radius:5px;background:rgba(100,210,255,.22);margin-top:12px;overflow:hidden">${st.eps.map(e => `<div style="position:absolute;left:${(e.start / 1440 * 100).toFixed(1)}%;width:${Math.max((e.end - e.start) / 1440 * 100, 1.5).toFixed(1)}%;top:0;bottom:0;background:#BF5AF2"></div>`).join('')}</div>` : ''}<div class="rel s12 mut" style="margin-top:8px">${st ? (st.highMin ? dur(st.highMin) + ' de estrés alto' : 'Sin picos de estrés') : 'Sin datos todavía'}</div></button></div>`;
+  if (M.acute.length || M.alert) {
+    const e = M.acute[M.acute.length - 1];
+    html += `<button class="card tap" data-a="openMonitor" style="display:flex;width:100%;align-items:center;gap:12px;margin-top:12px;text-align:left;font:inherit;color:inherit;background:linear-gradient(90deg,rgba(255,149,0,.18),rgba(255,255,255,.05) 60%);border-color:rgba(255,179,84,.3)"><span class="ico" style="border-radius:14px;background:rgba(255,149,0,.22);color:#FFB454">${ICON.shield}</span><span class="grow"><span class="b s15" style="display:block">${M.alert ? 'Varias señales fuera de lo normal' : 'Tensión aguda a las ' + hm(e.start)}</span><span class="s13 mut">Monitor de salud · en guardia</span></span>${ICON.next}</button>`;
+  }
+  html += `<div style="margin-top:12px;border-radius:24px;padding:1px;background:linear-gradient(135deg,rgba(143,200,255,.7),rgba(191,90,242,.5) 50%,rgba(255,255,255,.08))"><button data-a="tab-asesor" style="appearance:none;border:0;width:100%;text-align:left;border-radius:23px;padding:16px;background:rgba(12,14,22,.84);font:inherit;color:inherit"><div class="row s13 b" style="gap:8px;color:#8FC8FF">${ICON.asesor}Asesor <span class="pill" style="padding:3px 10px;font-size:11px;background:rgba(143,200,255,.16);color:#C2E0FF">Próximamente</span></div><p class="s15" style="margin:8px 0 0">${esc(tip(k))}</p></button></div>`;
+  html += recents();
+  html += `<h2>Cronología</h2>${timeline(k)}`;
+  const t = [];
+  if (R && R.r != null) t.push(['FC en reposo', '#FF8A82', fmt(R.r), 'lpm', R.bR.mean ? deltaTxt(R.r - R.bR.mean, 'menos', 'más', true) : '', 'openFC']);
+  if (R && R.h != null) t.push(['VFC', '#7EE8A0', fmt(R.h), 'ms', R.bH.mean ? deltaTxt(R.h - R.bH.mean, 'menos', 'más') : '', 'openFC']);
+  const sp = spo2Night(k); if (sp) t.push(['SpO₂ nocturna', '#8FC8FF', fmt(sp.avg), '%', `Rango ${sp.min} – ${sp.max} %`, 'tab-salud']);
+  if (ac) { t.push(['Pasos', '#FFB454', fmt(ac.steps), '', `Objetivo ${fmt(ac.goal)}`, 'tab-actividad']); t.push(['Calorías activas', '#FFB454', fmt(ac.cal), 'kcal', fmt1(ac.dist / 1000) + ' km', 'tab-actividad']); }
+  if (cy && !cy.none) t.push(['Ciclo', '#FF7AB8', 'Día ' + cy.day, '', 'Fase ' + cy.phase.toLowerCase(), 'openCiclo']);
+  if (t.length) html += `<h2>Métricas</h2><div class="g2">${t.map(([n, c, v, u, sub, a]) => `<button class="card tap" data-a="${a}" style="text-align:left;font:inherit;color:inherit;margin:0"><div class="s13 b" style="color:${c}">${n}</div><div class="num" style="font-size:30px;margin-top:4px">${v}<span class="s13 mut" style="font-weight:400"> ${u}</span></div><div class="s12 mut">${esc(sub)}</div></button>`).join('')}</div>`;
+  html += `<button class="card tap" data-a="openInformes" style="display:flex;width:100%;align-items:center;gap:12px;margin-top:12px;text-align:left;font:inherit;color:inherit"><span class="ico" style="border-radius:14px;background:rgba(143,200,255,.16);color:#8FC8FF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><span class="grow"><span class="b s15" style="display:block">Informe semanal</span><span class="s13 mut">FC en reposo, VFC, sueño y disposición</span></span>${ICON.next}</button>`;
+  return html;
+}
+function deltaTxt(d, neg, pos, lowGood) { const r = Math.round(Math.abs(d)); if (!r) return 'Igual que tu media'; return `${r} ${d < 0 ? neg : pos} que tu media`; }
+function spo2Night(k) { const A = S.days[k] && S.days[k].spo2; if (!A) return null; const v = A.slice(0, 8).filter(x => x[0] > 0); if (!v.length) return null; return { min: Math.min(...v.map(x => x[0])), max: Math.max(...v.map(x => x[1])), avg: avg(v.map(x => (x[0] + x[1]) / 2)) }; }
+function tip(k) {
+  const sl = sleepInfo(k), R = readiness(k), st = stressInfo(k);
+  if (sl && sl.deep < 50) return `Anoche tuviste ${dur(sl.deep)} de sueño profundo. Cenar antes de las 21:00 y dejar la pantalla 30 min antes suele subirlo.`;
+  if (R && R.score >= 80) return 'Tu cuerpo está listo: buen día para entrenar con intensidad.';
+  if (R && R.score < 60) return 'Hoy toca ir suave: prioriza dormir bien y evita entrenos intensos.';
+  if (st && st.highMin > 60) return 'Has tenido bastante estrés: una pausa de respiración de un minuto ayuda a bajarlo.';
+  return 'Mantén horarios de sueño regulares: es lo que más mejora tu recuperación.';
+}
+function recents() {
+  const items = [];
+  const hr = S.spots.filter(s => s.type === 1).slice(-1)[0]; if (hr) items.push(['Pulso', '#FF8A82', hr.v, 'lpm', ago(hr.t), 'openFC']);
+  const sp = S.spots.filter(s => s.type === 3).slice(-1)[0]; if (sp) items.push(['SpO₂', '#8FC8FF', sp.v, '%', ago(sp.t), 'tab-salud']);
+  const w = S.workouts.slice(-1)[0]; if (w) items.push(['Entreno', '#FFB454', fmt(w.avg), 'lpm', ago(w.end), 'tab-actividad']);
+  const sl = sleepInfo(todayKey()); if (sl) items.push(['Sueño', '#9D9BFF', dur(sl.asleep), '', 'anoche', 'tab-sueno']);
+  if (!items.length) return '';
+  return `<h3>Tus últimas mediciones</h3><div class="chips">${items.map(([n, c, v, u, t, a]) => `<button class="chip tap" data-a="${a}"><div class="s12 b" style="color:${c}">${n}</div><div class="num" style="font-size:20px">${v}<span class="s12 mut" style="font-weight:400"> ${u}</span></div><div class="s12 mut">${t}</div></button>`).join('')}</div>`;
+}
+function timeline(k) {
+  const ev = []; const D = S.days[k] || {};
+  const sl = sleepInfo(k);
+  if (sl) { ev.push([sl.start, 'Te dormiste', sl.start < 0 ? 'Anoche' : '', '#9D9BFF', '#1B1D3A', ICON.sueno]); ev.push([sl.end, 'Te despertaste', dur(sl.asleep) + ' dormido', '#FFD36B', '#2E2914', ICON.sun]); }
+  if (D.steps) { let s = -1; for (let q = 0; q <= 96; q++) { const v = q < 96 ? D.steps[q] : 0; if (v >= 500 && s < 0) s = q; if ((v < 500 || q === 96) && s >= 0) { const st = sum(D.steps.slice(s, q)); const hrs = []; for (let m = s * 15; m < q * 15; m += 5) { const x = hrAt(k, m); if (x) hrs.push(x); } const ah = avg(hrs); const train = ah && ah >= 110; ev.push([s * 15, train ? 'Entrenamiento' : 'Caminar', `${dur((q - s) * 15)} · ${fmt(st)} pasos`, train ? '#FF8A82' : '#FFB454', train ? '#34161A' : '#2E2111', train ? ICON.dumbbell : ICON.walk]); s = -1; } } }
+  const st = stressInfo(k); if (st) st.eps.forEach(e => ev.push([e.start, 'Estrés alto', dur(e.end - e.start) + (e.max >= 80 ? ' · tensión aguda' : ''), '#D49AF2', '#2A1736', ICON.wave]));
+  S.workouts.filter(w => dayKey(new Date(w.start)) === k).forEach(w => { const d = new Date(w.start); ev.push([d.getHours() * 60 + d.getMinutes(), 'Entreno registrado', `${dur((w.end - w.start) / 60000)} · máx. ${w.max} lpm`, '#FF8A82', '#34161A', ICON.dumbbell]); });
+  if (!ev.length) return `<div class="card empty">Cuando sincronices verás aquí tu día: sueño, paseos, entrenos y picos de estrés.</div>`;
+  ev.sort((a, b) => a[0] - b[0]);
+  return `<div class="card" style="padding:8px 16px"><div class="list">${ev.map(([t, ti, sub, c, bg, ic]) => `<div class="row" style="gap:14px"><span class="ico" style="background:${bg};border:1px solid ${c}55;color:${c}">${ic}</span><div class="grow"><div class="b s15">${ti}</div><div class="s13 mut">${esc(sub)}</div></div><span class="num s13 mut" style="font-weight:400">${hm(t)}</span></div>`).join('')}</div></div>`;
+}
+
+function vDisp() {
+  const k = todayKey(), R = readiness(k);
+  let html = backBtn('Hoy');
+  if (!R) return html + `<h1 style="margin-top:14px">Disposición</h1><div class="card empty" style="margin-top:16px">Necesito al menos una noche con el anillo puesto para calcularla.</div>`;
+  const L = lab(R.score), C = 2 * Math.PI * 116, arc = C * .75;
+  html += `<div class="rel" style="margin-top:14px;text-align:center"><div class="s13 mut">${esc(longDate(k))}</div><h1>Disposición</h1><div style="position:relative;width:280px;height:236px;margin:8px auto 0"><svg width="280" height="280" viewBox="0 0 280 280" aria-hidden="true" style="position:absolute;inset:0"><defs><linearGradient id="dg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#30B0C7"/><stop offset=".6" stop-color="#34C759"/><stop offset="1" stop-color="#C8F7D6"/></linearGradient></defs><circle cx="140" cy="140" r="116" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="18" stroke-linecap="round" stroke-dasharray="${arc.toFixed(1)} 1000" transform="rotate(135 140 140)"/><circle cx="140" cy="140" r="116" fill="none" stroke="url(#dg)" stroke-width="18" stroke-linecap="round" stroke-dasharray="${(arc * R.score / 100).toFixed(1)} 1000" transform="rotate(135 140 140)"/></svg><div style="position:absolute;left:0;right:0;top:70px;display:flex;flex-direction:column;align-items:center"><span class="big" style="font-size:96px">${R.score}</span><span class="pill" style="margin-top:10px;color:${L[1]};background:${L[2]}">${L[0]}</span></div></div><p class="s15" style="max-width:320px;margin:0 auto">${esc(readinessText(R))}</p>${R.calibrating ? `<p class="s13 mut" style="margin:6px auto 0;max-width:320px">Calibrando: con ${Math.min(R.bR.n, R.bH.n)} de 14 noches. Será más precisa cada día.</p>` : ''}</div>`;
+  html += `<div class="g3" style="margin-top:20px">${[['FC reposo', R.r, 'lpm', R.bR.mean, true], ['VFC', R.h, 'ms', R.bH.mean, false]].map(([n, v, u, b, lowGood]) => `<div class="card" style="margin:0;padding:12px"><div class="s12 mut">${n}</div><div class="num" style="font-size:24px">${fmt(v)}</div><div class="s12" style="color:${b == null || v == null ? '#A9B0BC' : ((v - b < 0) === lowGood ? '#7EE8A0' : '#FFB454')}">${b == null || v == null ? 'Calibrando' : (v - b < 0 ? '▼ ' : '▲ ') + fmt(Math.abs(v - b)) + ' ' + u}</div></div>`).join('')}<div class="card" style="margin:0;padding:12px"><div class="s12 mut">Sueño</div><div class="num" style="font-size:24px">${R.s ? R.s.score : '–'}</div><div class="s12 mut">${R.s ? dur(R.s.asleep) : 'Sin datos'}</div></div></div>`;
+  const c = R.c;
+  html += `<h2>Qué influye</h2>`;
+  html += `<div class="card"><div class="row" style="gap:10px"><span class="dot" style="background:#34C759;box-shadow:0 0 12px #34C759"></span><span class="num" style="font-size:16px">Recuperación</span></div>${contribs([['FC en reposo', c.rhr], ['Equilibrio de VFC', c.hrv]])}</div>`;
+  html += `<div class="card"><div class="row" style="gap:10px"><span class="dot" style="background:#7D7BFF;box-shadow:0 0 12px #7D7BFF"></span><span class="num" style="font-size:16px">Sueño</span></div>${contribs([['Sueño de anoche', c.sleep], ['Equilibrio de sueño · 14 días', c.sleepBal]])}</div>`;
+  html += `<div class="card"><div class="row" style="gap:10px"><span class="dot" style="background:#64D2FF;box-shadow:0 0 12px #64D2FF"></span><span class="num" style="font-size:16px">Equilibrio corporal</span></div>${contribs([['Carga de actividad', c.load], ['Estrés de ayer', c.stress]])}<p class="s12 mut" style="margin:12px 0 0">La temperatura y la respiración se añadirán si tu anillo las mide.</p></div>`;
+  html += `<h2>Detalles</h2>${details(R).map(([n, st, txt, warn]) => `<div class="card" style="${warn ? 'background:linear-gradient(90deg,rgba(255,149,0,.16),rgba(255,255,255,.05) 55%);border-color:rgba(255,179,84,.28)' : ''}"><div class="row between"><span class="b s15">${n}</span><span class="s12 b" style="color:${warn ? '#FFB454' : '#7EE8A0'}">${st}</span></div><div class="s15" style="color:#C9CED6;margin-top:4px">${esc(txt)}</div></div>`).join('')}`;
+  const wk = []; for (let i = 6; i >= 0; i--) { const kk = addDays(k, -i), r = readiness(kk); wk.push([kk, r ? r.score : null]); }
+  const vals = wk.map(w => w[1]).filter(v => v != null), m = avg(vals);
+  html += `<h2>Últimos 7 días ${m ? `<small>media ${fmt(m)}</small>` : ''}</h2><div class="card"><div class="bars" style="height:130px;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px">${wk.map(([kk, v], i) => `<div style="height:${v ? v : 3}%;background:${v == null ? 'rgba(255,255,255,.08)' : i === 6 ? 'linear-gradient(180deg,#C8F7D6,#34C759)' : v >= 70 ? 'linear-gradient(180deg,rgba(52,199,89,.55),rgba(52,199,89,.1))' : 'linear-gradient(180deg,rgba(255,179,84,.55),rgba(255,179,84,.1))'};border-radius:10px;${i === 6 ? 'box-shadow:0 0 20px rgba(52,199,89,.5)' : ''}"></div>`).join('')}</div><div class="axis" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;text-align:center">${wk.map(([kk]) => `<span>${WD[keyDate(kk).getDay()][0]}</span>`).join('')}</div></div>`;
+  return html;
+}
+function readinessText(R) { if (R.score >= 85) return 'Estás en plena forma. Es un día perfecto para darlo todo.'; if (R.score >= 70) return 'Te has recuperado bien. Es un buen día para entrenar con intensidad.'; if (R.score >= 60) return 'Recuperación justa. Entrena, pero sin buscar marcas.'; return 'Tu cuerpo necesita descanso. Mejor un día suave.'; }
+function details(R) {
+  const out = [];
+  if (R.s) { const bD = base(todayKey(), x => { const i = sleepInfo(x); return i ? i.deep : null; }); const low = bD.mean && R.s.deep < bD.mean * .75; out.push(['Sueño de anoche', low || R.s.score < 60 ? 'Presta atención' : 'Bien', low ? `${dur(R.s.deep)} de sueño profundo, por debajo de tu media de ${dur(bD.mean)}.` : `Dormiste ${dur(R.s.asleep)} con una eficiencia del ${Math.round(R.s.eff * 100)} %.`, low || R.s.score < 60]); }
+  if (R.r != null) { const d = R.bR.mean != null ? R.r - R.bR.mean : null; out.push(['FC en reposo', d != null && d >= 4 ? 'Por encima' : 'Óptima', d == null ? `${fmt(R.r)} lpm. Aún estoy aprendiendo cuál es tu normal.` : d >= 4 ? `${fmt(R.r)} lpm, ${fmt(d)} por encima de tu media. Puede ser cansancio, alcohol o que te estés poniendo malo.` : `${fmt(R.r)} lpm, dentro de tu intervalo. Buena señal de recuperación.`, d != null && d >= 4]); }
+  if (R.h != null) { const d = R.bH.mean != null ? R.h - R.bH.mean : null; const low = d != null && d < -R.bH.mean * .15; out.push(['VFC', low ? 'Por debajo del intervalo' : 'Bien', d == null ? `${fmt(R.h)} ms. Aún estoy aprendiendo cuál es tu normal.` : low ? `${fmt(R.h)} ms, por debajo de tu intervalo habitual. Tu sistema nervioso está más cargado.` : `${fmt(R.h)} ms, dentro o por encima de tu intervalo.`, low]); }
+  return out;
+}
+
+function vSueno() {
+  const k = ui.day, s = sleepInfo(k);
+  let html = header(s ? `${dayLabel(k) === 'Hoy' ? 'Anoche' : 'Noche hacia ' + dayLabel(k).toLowerCase()} · ${hm(s.start)} – ${hm(s.end)}` : dayLabel(k), 'Sueño', dayNav());
+  if (!s) return html + `<div class="card empty" style="margin-top:20px">No hay datos de sueño para esta noche. Duerme con el anillo puesto y sincroniza por la mañana.</div>`;
+  const L = lab(s.score);
+  html += `<div class="rel" style="margin-top:18px;text-align:center"><div style="position:relative;width:230px;height:230px;margin:0 auto">${rings(230, [{ pct: s.score / 100, c1: '#64D2FF', c2: '#BF5AF2' }], 16)}<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#C4C2FF" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="big" style="font-size:84px">${s.score}</span><span class="pill" style="margin-top:6px;color:${L[1]};background:${L[2]}">${L[0] === 'Óptima' ? 'Óptimo' : L[0] === 'Buena' ? 'Bueno' : L[0]}</span></div></div><p class="s15" style="max-width:320px;margin:10px auto 0">${esc(sleepText(s))}</p></div>`;
+  const mh = minHR(k);
+  html += `<div class="g2" style="margin-top:20px">${[['Tiempo dormido', dur(s.asleep)], ['Eficiencia', Math.round(s.eff * 100) + ' %'], ['En la cama', dur(s.inBed)], ['FC mínima', mh ? mh.v + ' lpm' : '–']].map(([n, v]) => `<div class="card" style="margin:0;padding:14px"><div class="s12 mut">${n}</div><div class="num" style="font-size:26px">${v}</div></div>`).join('')}</div>`;
+  const total = sum(s.stages.map(x => x[1])); let acc = 0; const row = { 5: 0, 4: 1, 2: 2, 3: 3 }, col = { 5: '#FFB454', 4: '#64D2FF', 2: '#7D7BFF', 3: '#4A46D6' };
+  const bars = s.stages.map(([t, m]) => { const x = acc / total * 100; acc += m; return row[t] == null ? '' : `<div style="position:absolute;left:${x.toFixed(2)}%;width:${Math.max(m / total * 100 - .3, .6).toFixed(2)}%;top:${row[t] * 30 + 4}px;height:22px;border-radius:6px;background:${col[t]};${t === 3 ? 'box-shadow:0 0 14px rgba(94,92,230,.8)' : ''}"></div>`; }).join('');
+  html += `<h2>Fases</h2><div class="card"><div style="display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px"><div style="display:grid;grid-template-rows:repeat(4,30px);align-items:center" class="s12 mut"><span>Despierto</span><span>REM</span><span>Ligero</span><span>Profundo</span></div><div style="position:relative;height:120px">${[15, 45, 75, 105].map(y => `<div style="position:absolute;left:0;right:0;top:${y}px;border-top:1px dashed rgba(255,255,255,.08)"></div>`).join('')}${bars}</div></div><div class="axis" style="margin-left:72px"><span>${hm(s.start)}</span><span>${hm((s.start + s.end) / 2)}</span><span>${hm(s.end)}</span></div></div>`;
+  html += `<div class="card" style="padding:4px 16px"><div class="list">${[['Despierto', s.awake, '#FFB454'], ['REM', s.rem, '#64D2FF'], ['Ligero', s.light, '#7D7BFF'], ['Profundo', s.deep, '#4A46D6']].map(([n, m, c]) => { const p = Math.round(m / total * 100); return `<div style="display:grid;grid-template-columns:96px minmax(0,1fr) 64px;align-items:center;gap:10px"><span class="row s15 b" style="gap:8px"><span class="dot" style="background:${c};box-shadow:0 0 10px ${c}"></span>${n}</span><div style="height:8px;border-radius:4px;background:rgba(255,255,255,.08)"><div style="width:${Math.max(p, 3)}%;height:8px;border-radius:4px;background:${c}"></div></div><span style="text-align:right"><span class="num s15">${dur(m)}</span><br><span class="s12 mut">${p} %</span></span></div>`; }).join('')}</div></div>`;
+  html += `<h2>Qué influye</h2><div class="card">${contribs([['Sueño total', s.f.total], ['Eficiencia', s.f.eff], ['Tranquilidad', s.f.rest], ['Sueño REM', s.f.rem], ['Sueño profundo', s.f.deep], ['Tiempo en dormirte', s.f.latency], ['Horario', s.f.timing]])}</div>`;
+  const nh = nightHR(k); if (nh.length > 3) { const lo = nh.reduce((a, b) => b.v < a.v ? b : a); html += `<h2>Pulso durante el sueño <small>media ${fmt(avg(nh.map(x => x.v)))} lpm</small></h2><div class="card">${area(nh.map(x => ({ x: (x.m - s.start) / (s.end - s.start), y: x.v })), '#9D9BFF', 100, { dot: { x: (lo.m - s.start) / (s.end - s.start), y: lo.v } })}<div class="axis"><span>${hm(s.start)}</span><span>mín. ${lo.v} a las ${hm(lo.m)}</span><span>${hm(s.end)}</span></div></div>`; }
+  const need = clamp(480 + (450 - (base(k, x => { const i = sleepInfo(x); return i ? i.asleep : null; }, 7).mean || 450)) * .5, 420, 570);
+  const wake = s.end; html += `<div style="margin-top:14px;border-radius:26px;padding:1px;background:linear-gradient(135deg,rgba(125,123,255,.8),rgba(100,210,255,.5) 50%,rgba(255,255,255,.08))"><div style="border-radius:25px;padding:16px;background:rgba(12,14,24,.86)" class="row"><div><div class="s13 mut">Para esta noche</div><div class="num" style="font-size:20px">Acuéstate a las ${hm(wake - need - 15)}</div><div class="s13 mut">Necesitas unas ${dur(need)} para recuperar</div></div></div></div>`;
+  return html;
+}
+function sleepText(s) { const p = []; if (s.asleep < 390) p.push('Dormiste poco'); else p.push('Dormiste suficiente'); if (s.deep < 50) p.push('con poco sueño profundo'); if (s.awake > 40) p.push('y bastante movimiento'); return p.join(', ') + '.'; }
+
+function vActividad() {
+  const k = ui.day, a = actInfo(k);
+  let html = header(dayLabel(k), 'Actividad', dayNav());
+  if (!a) return html + `<div class="card empty" style="margin-top:20px">Sin datos de actividad para este día.</div>`;
+  const L = lab(a.score), left = Math.max(0, a.goal - a.steps);
+  html += `<div class="card hero fade" style="margin-top:18px">${glow('rgba(255,149,0,.3)')}<div class="rel row" style="gap:18px"><div style="position:relative;width:140px;height:140px;flex:none">${rings(140, [{ pct: a.score / 100, c1: '#FFD08A', c2: '#FF6B00' }, { pct: a.steps / a.goal, c1: '#B8F5C9', c2: '#34C759' }], 12)}<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span class="big" style="font-size:40px">${a.score}</span><span class="s12 b" style="color:#FFB454">${L[0]}</span></div></div><div class="grow"><div class="row s12 mut" style="gap:6px"><span class="dot" style="background:#34C759"></span>Pasos</div><div class="num" style="font-size:34px">${fmt(a.steps)}</div><div class="s13 mut">de ${fmt(a.goal)}${left ? ` · faltan ~${Math.ceil(left / 110)} min` : ' · ¡objetivo cumplido!'}</div></div></div><div class="rel g3" style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)"><div><div class="s12 mut">Activas</div><div class="num" style="font-size:20px">${fmt(a.cal)} <span class="s12 mut" style="font-weight:400">kcal</span></div></div><div><div class="s12 mut">Distancia</div><div class="num" style="font-size:20px">${fmt1(a.dist / 1000)} <span class="s12 mut" style="font-weight:400">km</span></div></div><div><div class="s12 mut">Tiempo activo</div><div class="num" style="font-size:20px">${dur(a.activeMin)}</div></div></div></div>`;
+  const hrs = a.hours.slice(7, 24), mx = Math.max(...hrs, 1);
+  html += `<h2>Movimiento por horas</h2><div class="card"><div class="bars" style="height:110px;grid-template-columns:repeat(17,minmax(0,1fr))">${hrs.map(v => `<div style="height:${Math.max(v / mx * 100, 3)}%;background:${v >= 900 ? 'linear-gradient(180deg,#FFD08A,#FF7A00)' : 'linear-gradient(180deg,rgba(255,149,0,.55),rgba(255,149,0,.15))'}"></div>`).join('')}</div><div class="axis"><span>07 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div>${a.idle >= 3 ? `<div class="row s13" style="margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(255,149,0,.1);color:#FFD08A;gap:8px"><span class="dot" style="background:#FF453A;width:6px;height:6px"></span>${a.idle} horas seguidas sin apenas moverte</div>` : ''}</div>`;
+  const ws = S.workouts.filter(w => dayKey(new Date(w.start)) === k);
+  if (ws.length) html += `<h2>Entrenamientos</h2>${ws.map(w => `<div class="card row"><span class="ico" style="border-radius:16px;width:48px;height:48px;background:rgba(255,69,58,.18);color:#FF8A82">${ICON.dumbbell}</span><div class="grow"><div class="b">Entreno</div><div class="s13 mut">${hm(new Date(w.start).getHours() * 60 + new Date(w.start).getMinutes())} · ${dur((w.end - w.start) / 60000)} · media ${fmt(w.avg)} lpm</div></div><div style="text-align:right"><div class="num" style="font-size:18px">${w.max}</div><div class="s12 mut">lpm máx.</div></div></div>`).join('')}`;
+  html += `<h2>Qué influye</h2><div class="card">${contribs([['Mantente activo', a.f.active], ['Muévete cada hora', a.f.hourly], ['Objetivo diario', a.f.goal], ['Frecuencia de entreno', a.f.freq], ['Volumen de entreno', a.f.volume], ['Tiempo de recuperación', a.f.recovery]])}</div><button class="row between tap" data-a="openAnillo" style="appearance:none;border:0;background:transparent;width:100%;height:44px;padding:0 4px;font:inherit;color:#A9B0BC;font-size:14px">Objetivo diario: ${fmt(a.goal)} pasos<span class="b" style="color:#8FC8FF">Cambiar</span></button>`;
+  return html;
+}
+
+function vSalud() {
+  const k = todayKey(), R = readiness(k), st = stressInfo(k), M = monitor(k), cy = cycleInfo(), lh = lastHR();
+  let html = header(longDate(k), 'Salud');
+  html += recents();
+  const D = S.days[k] || {}; const r = D.hrRange || 5; const pts = (D.hr || []).map((v, i) => ({ x: i * r / 1440, y: v })).filter(p => p.y > 0);
+  html += `<button class="card hero tap" data-a="openFC" style="display:block;width:100%;margin-top:18px;text-align:left;font:inherit;color:inherit">${glow('rgba(255,69,58,.3)')}<div class="rel row between"><span class="b s15">Frecuencia cardíaca</span>${ICON.next}</div><div class="rel g3" style="margin-top:12px"><div><div class="s12 mut">Última</div><div class="num" style="font-size:26px">${lh ? lh.v : '–'}</div></div><div><div class="s12 mut">En reposo</div><div class="num" style="font-size:26px">${R && R.r ? fmt(R.r) : '–'}</div></div><div><div class="s12 mut">VFC</div><div class="num" style="font-size:26px">${R && R.h ? fmt(R.h) : '–'}<span class="s12 mut" style="font-weight:400"> ms</span></div></div></div><div class="rel" style="margin-top:10px">${pts.length > 2 ? area(pts, '#FF6B5E', 50) : ''}</div></button>`;
+  const tiles = [
+    ['openEstres', 'Estrés', '#D49AF2', 'rgba(191,90,242,.35)', st ? dur(st.highMin) : '–', st ? 'de estrés alto hoy' : 'Sin datos'],
+    ['openMonitor', 'Monitor de salud', '#7EE8A0', 'rgba(52,199,89,.32)', M.alert ? 'Atención' : 'En guardia', M.acute.length + M.sig.length ? `${M.acute.length + M.sig.length} aviso${M.acute.length + M.sig.length > 1 ? 's' : ''}` : 'Todo en orden'],
+    ['openInformes', 'Informes', '#8FC8FF', 'rgba(143,200,255,.32)', 'Semanal', 'Listo para ver']
+  ];
+  if (cy) tiles.splice(2, 0, ['openCiclo', 'Ciclo', '#FF7AB8', 'rgba(255,45,146,.3)', cy.none ? 'Empezar' : 'Día ' + cy.day, cy.none ? 'Registra tu regla' : 'Fase ' + cy.phase.toLowerCase()]);
+  html += `<div class="g2" style="margin-top:12px">${tiles.map(([a, n, c, g, v, sub]) => `<button class="card tap" data-a="${a}" style="margin:0;text-align:left;font:inherit;color:inherit"><div class="glow" style="width:120px;height:120px;right:-40px;top:-40px;background:radial-gradient(circle,${g},transparent 70%)"></div><div class="rel s13 b" style="color:${c}">${n}</div><div class="rel num" style="font-size:22px;margin-top:4px">${v}</div><div class="rel s12 mut">${sub}</div></button>`).join('')}</div>`;
+  const v = vo2(k), sp = spo2Night(k);
+  html += `<h2>Salud cardíaca</h2><div class="card">`;
+  if (v) { const pos = clamp((v - 25) / 35, 0, 1), word = v < 33 ? 'Baja' : v < 40 ? 'Normal' : v < 50 ? 'Alta' : 'Máxima'; html += `<div class="row between"><span class="b s15">Capacidad cardiovascular</span><span class="s12 mut">Estimación preliminar</span></div><div class="row" style="align-items:baseline;gap:10px;margin-top:6px"><span class="num" style="font-size:34px;color:#7EE8A0">${word}</span><span class="s15 mut">VO₂ máx. ≈ ${fmt(v)}</span></div><div style="position:relative;height:10px;border-radius:5px;margin-top:14px;background:linear-gradient(90deg,#FF453A,#FF9500 30%,#FFD36B 50%,#34C759 75%,#64D2FF)"><div style="position:absolute;left:${(pos * 100).toFixed(1)}%;top:-5px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(52,199,89,.45)"></div></div><div class="axis"><span>Baja</span><span>Normal</span><span>Alta</span><span>Máxima</span></div>`; }
+  else html += `<div class="b s15">Capacidad cardiovascular</div><p class="s13 mut" style="margin:6px 0 0">Añade tu edad en <button data-a="openAnillo" style="appearance:none;border:0;background:none;color:#8FC8FF;font:inherit;padding:0;font-weight:700">Tu anillo</button> y unos días de datos para estimarla.</p>`;
+  html += `<div class="row between" style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)"><div><div class="b s15">SpO₂</div><div class="s13 mut">${sp ? `Rango anoche ${sp.min} – ${sp.max} %` : 'Mide ahora o duerme con el anillo'}</div></div><div class="num" style="font-size:28px">${sp ? fmt(sp.avg) : (S.spots.filter(s => s.type === 3).slice(-1)[0] || {}).v || '–'}<span class="s13 mut" style="font-weight:400"> %</span></div></div></div>`;
+  html += `<p class="s13 mut" style="margin:12px 4px 0">La edad cardiovascular, la temperatura y la presión arterial necesitan un anillo con sensores compatibles.</p>`;
+  return html;
+}
+
+function vFC() {
+  const k = todayKey(), D = S.days[k] || {}, r = D.hrRange || 5, L = ble.live && ble.live.type === 1 ? ble.live : null;
+  const lh = lastHR();
+  let html = backBtn('Salud') + `<h1 style="margin-top:14px">Frecuencia cardíaca</h1>`;
+  html += `<div class="card hero" style="margin-top:16px">${glow('rgba(255,69,58,.35)')}<div class="rel row between" style="align-items:flex-start"><div><div class="row s13 b" style="gap:8px;color:#FF8A82"><span class="${L ? 'beat' : ''}" style="display:inline-flex">${ICON.heart}</span>${L ? 'Midiendo…' : 'Última medida'}</div><div class="big" style="font-size:84px">${L ? (L.val || '…') : (lh ? lh.v : '–')}</div><div class="s13 mut">${L ? 'lpm · quieto y con el anillo puesto' : lh ? 'lpm · ' + ago(lh.t) : 'Pulsa «Medir pulso ahora»'}</div></div><span class="pill" style="background:rgba(255,69,58,.16);border:1px solid rgba(255,138,130,.3);color:#FFB3AD"><span class="dot" style="background:#FF453A;box-shadow:0 0 8px #FF453A;width:7px;height:7px"></span>Cada ${S.settings.interval} min</span></div></div>`;
+  const hours = new Array(24).fill(null).map((_, h) => { const v = []; for (let m = h * 60; m < h * 60 + 60; m += r) { const x = hrAt(k, m); if (x) v.push(x); } return v.length ? Math.round(avg(v)) : null; });
+  const nowH = new Date().getHours(); if (ui.hrSel == null || hours[ui.hrSel] == null) { ui.hrSel = null; for (let h = nowH; h >= 0; h--) if (hours[h] != null) { ui.hrSel = h; break; } }
+  const sel = ui.hrSel, mx = Math.max(...hours.filter(Boolean), 100);
+  html += `<div class="card"><div class="row between" style="align-items:flex-end"><div><div class="s13 mut">${sel != null ? `${pad(sel)}:00 – ${pad((sel + 1) % 24)}:00 · media` : 'Sin datos hoy'}</div><div class="num" style="font-size:40px">${sel != null ? hours[sel] : '–'}<span class="s15 mut" style="font-weight:400"> lpm</span></div></div><span class="s12 mut">Toca una hora</span></div><div class="bars" style="height:130px;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;margin-top:14px">${hours.map((v, h) => `<button data-a="hrSel" data-h="${h}" aria-label="${pad(h)}:00${v ? ', ' + v + ' latidos por minuto' : ', sin datos'}" style="appearance:none;border:0;padding:0;border-radius:4px;height:${v ? Math.max((v - 35) / (mx - 35) * 100, 6) : 3}%;background:${v == null ? 'rgba(255,255,255,.06)' : h === sel ? 'linear-gradient(180deg,#FFB3AD,#FF453A)' : 'linear-gradient(180deg,rgba(255,69,58,.55),rgba(255,69,58,.15))'};${h === sel ? 'box-shadow:0 0 16px rgba(255,69,58,.7)' : ''}"></button>`).join('')}</div><div class="axis"><span>00 h</span><span>06 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div>${navigator.vibrate && sel != null ? `<button class="tap" data-a="feel" style="appearance:none;width:100%;height:52px;margin-top:16px;border-radius:26px;border:1px solid rgba(255,138,130,.35);background:rgba(255,69,58,.14);color:#FFB3AD;font:700 15px Manrope,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px">${ICON.heart}Sentir este pulso</button><div class="s12 mut" style="text-align:center;margin-top:8px">El móvil vibra al ritmo de ese intervalo</div>` : ''}</div>`;
+  const yk = k, nh = nightHR(yk), s = sleepInfo(yk);
+  if (nh.length > 3 && s) { const lo = nh.reduce((a, b) => b.v < a.v ? b : a); const pos = (lo.m - s.start) / (s.end - s.start); html += `<h2>FC más baja</h2><div class="card"><div class="row" style="align-items:baseline;gap:8px"><span class="big" style="font-size:40px">${lo.v}</span><span class="s15 mut">lpm a las ${hm(lo.m)}</span></div><div style="margin-top:10px">${area(nh.map(x => ({ x: (x.m - s.start) / (s.end - s.start), y: x.v })), '#9D9BFF', 110, { dot: { x: pos, y: lo.v } })}</div><div class="axis"><span>${hm(s.start)}</span><span>${hm(s.end)}</span></div><p class="s15" style="margin:14px 0 0">${pos < .6 ? 'Tu pulso bajó pronto y de forma suave, una curva tipo hamaca. Suele indicar que el cuerpo se está recuperando bien.' : 'Tu pulso tardó en bajar y tocó fondo cerca de despertarte. Suele pasar tras cenar tarde, beber alcohol o entrenar de noche.'}</p><p class="s13 mut" style="margin:8px 0 0">Ver cómo se mueve tu pulso a lo largo del día ayuda a descubrir ritmos que afectan a tu cuerpo y a tu ánimo.</p></div>`; }
+  const act = []; for (let i = 0; i < (D.hr || []).length; i++) if (D.hr[i] >= 100) act.push(D.hr[i]);
+  html += `<div class="g2" style="margin-top:14px"><div class="card" style="margin:0"><div class="s13 b" style="color:#9D9BFF">Durante el sueño</div><div class="num" style="font-size:28px;margin-top:4px">${nh.length ? fmt(avg(nh.map(x => x.v))) : '–'}<span class="s12 mut" style="font-weight:400"> lpm media</span></div><div class="s12 mut" style="margin-top:6px">${nh.length ? `mín. ${Math.min(...nh.map(x => x.v))} · máx. ${Math.max(...nh.map(x => x.v))}` : 'Sin datos'}</div></div><div class="card" style="margin:0"><div class="s13 b" style="color:#FFB454">Durante la actividad</div><div class="num" style="font-size:28px;margin-top:4px">${act.length ? fmt(avg(act)) : '–'}<span class="s12 mut" style="font-weight:400"> lpm media</span></div><div class="s12 mut" style="margin-top:6px">${act.length ? `máx. ${Math.max(...act)} · ${dur(act.length * r)}` : 'Sin actividad intensa'}</div></div></div>`;
+  const age = Number(S.settings.age), mxHR = age ? 208 - .7 * age : 190; const z = [0, 0, 0, 0]; (D.hr || []).forEach(v => { if (!v) return; const p = v / mxHR; if (p >= .9) z[3] += r; else if (p >= .8) z[2] += r; else if (p >= .7) z[1] += r; else if (p >= .6) z[0] += r; });
+  const zt = sum(z);
+  if (zt) html += `<h2>Zonas de hoy</h2><div class="card"><div style="display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px">${z.map((m, i) => m ? `<div style="width:${m / zt * 100}%;background:${['#34C759', '#FFD36B', '#FF9500', '#FF453A'][i]}"></div>` : '').join('')}</div><div class="g2" style="margin-top:16px">${['Z2 Base', 'Z3 Tempo', 'Z4 Umbral', 'Z5 Máximo'].map((n, i) => `<div><div class="row s13 mut" style="gap:6px"><span class="dot" style="background:${['#34C759', '#FFD36B', '#FF9500', '#FF453A'][i]}"></span>${n}</div><div class="num" style="font-size:20px">${dur(z[i])}</div></div>`).join('')}</div></div>`;
+  return html;
+}
+
+function vEstres() {
+  const k = todayKey(), st = stressInfo(k);
+  let html = backBtn('Salud') + `<div style="margin-top:14px;text-align:center"><h1>Estrés</h1>`;
+  if (!st) return html + `</div><div class="card empty" style="margin-top:16px">Aún no hay datos de estrés de hoy. El anillo los mide cada 30 minutos.</div>`;
+  const v = st.now.v, frac = clamp(v / 100, 0, 1); const ang = Math.PI * (1 - frac); const cx = 140 + 116 * Math.cos(ang), cy = 150 - 116 * Math.sin(ang);
+  html += `<div style="position:relative;width:280px;height:170px;margin:12px auto 0"><svg width="280" height="170" viewBox="0 0 280 170" aria-hidden="true"><defs><linearGradient id="sx" x1="0" x2="1"><stop offset="0" stop-color="#64D2FF"/><stop offset=".45" stop-color="#7EE8A0"/><stop offset=".7" stop-color="#FFD36B"/><stop offset="1" stop-color="#BF5AF2"/></linearGradient></defs><path d="M24 150 A116 116 0 0 1 256 150" fill="none" stroke="url(#sx)" stroke-width="16" stroke-linecap="round" opacity=".28"/><path d="M24 150 A116 116 0 0 1 256 150" fill="none" stroke="url(#sx)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(Math.PI * 116 * frac).toFixed(1)} 400"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="11" fill="#fff"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="18" fill="${stressCol(v)}" opacity=".25"/></svg><div style="position:absolute;left:0;right:0;bottom:6px;display:flex;flex-direction:column;align-items:center"><span class="big" style="font-size:64px">${v}</span><span class="s15 b" style="color:${stressCol(v)}">${stressWord(v)} · ${hm(st.now.m)}</span></div></div></div>`;
+  html += `<div class="card hero" style="margin-top:22px"><div class="s13 mut">Estrés fisiológico alto</div><div class="num" style="font-size:34px;margin-top:2px">${dur(st.highMin)} <span class="s15 mut" style="font-weight:400">en ${st.eps.length} momento${st.eps.length === 1 ? '' : 's'}</span></div><div style="position:relative;height:44px;border-radius:14px;margin-top:14px;overflow:hidden;background:linear-gradient(90deg,rgba(100,210,255,.22),rgba(126,232,160,.18))">${st.pts.map(p => p.v >= 60 ? `<div style="position:absolute;left:${(p.m / 1440 * 100).toFixed(2)}%;width:${(30 / 1440 * 100).toFixed(2)}%;top:0;bottom:0;background:${p.v >= 80 ? 'linear-gradient(180deg,#E3A6FF,#BF5AF2)' : 'rgba(255,211,107,.7)'};${p.v >= 80 ? 'box-shadow:0 0 16px rgba(191,90,242,.8)' : ''}"></div>` : '').join('')}<div style="position:absolute;left:${(st.now.m / 1440 * 100).toFixed(1)}%;width:2px;top:-2px;bottom:-2px;background:#fff"></div></div><div class="axis"><span>00 h</span><span>06 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div><div class="row s12 mut" style="gap:14px;margin-top:12px;flex-wrap:wrap"><span class="row" style="gap:6px"><span class="dot" style="border-radius:3px;background:#BF5AF2"></span>Alto</span><span class="row" style="gap:6px"><span class="dot" style="border-radius:3px;background:#FFD36B"></span>Medio</span><span class="row" style="gap:6px"><span class="dot" style="border-radius:3px;background:rgba(100,210,255,.5)"></span>Calma</span></div>${st.eps.length ? `<div class="list" style="margin-top:14px">${st.eps.map(e => `<div class="row"><span class="dot" style="background:#BF5AF2;box-shadow:0 0 8px #BF5AF2"></span><span class="grow b s15">${hm(e.start)} – ${hm(e.end)}${e.max >= 80 ? ' <span class="s12" style="color:#FFB454">· Tensión aguda</span>' : ''}</span><span class="num s15" style="color:#D49AF2;font-weight:400">${dur(e.end - e.start)}</span></div>`).join('')}</div>` : ''}</div>`;
+  const tot = sum(Object.values(st.lv));
+  html += `<h2>Tu día en niveles</h2><div class="card"><div style="display:flex;height:16px;border-radius:8px;overflow:hidden;gap:2px">${[['relax', '#64D2FF'], ['normal', '#7EE8A0'], ['mid', '#FFD36B'], ['high', '#BF5AF2']].map(([x, c]) => st.lv[x] ? `<div style="width:${st.lv[x] / tot * 100}%;background:${c}"></div>` : '').join('')}</div><div class="g2" style="margin-top:16px">${[['Relajado', 'relax', '#64D2FF'], ['Normal', 'normal', '#7EE8A0'], ['Medio', 'mid', '#FFD36B'], ['Alto', 'high', '#BF5AF2']].map(([n, x, c]) => `<div><div class="row s13 mut" style="gap:6px"><span class="dot" style="background:${c}"></span>${n}</div><div class="num" style="font-size:20px">${dur(st.lv[x])}</div></div>`).join('')}</div></div>`;
+  const res = []; for (let i = 0; i < 14; i++) { const s = stressInfo(addDays(k, -i)), sl = sleepInfo(addDays(k, -i)); if (s) res.push({ load: s.highMin, rec: s.lv.relax, night: sl ? sl.score : null }); }
+  if (res.length >= 3) { const load = avg(res.map(x => x.load)), rec = avg(res.map(x => x.rec)), night = avg(res.map(x => x.night)); const sc = clamp(((night || 70) / 100) * .45 + clamp(rec / 120, 0, 1) * .3 + clamp(1 - load / 180, 0, 1) * .25, 0, 1); const lvl = Math.min(4, Math.floor(sc * 5)); const names = ['Limitada', 'Adecuada', 'Sólida', 'Fuerte', 'Máxima']; html += `<h2>Resiliencia <small>${res.length} días</small></h2><div class="card"><div class="num" style="font-size:30px;color:${lvl >= 2 ? '#7EE8A0' : '#FFB454'}">${names[lvl]}</div><div class="s13 mut">Cómo aguantas el estrés y te recuperas</div><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:14px">${names.map((n, i) => `<div style="height:10px;border-radius:5px;background:${i === lvl ? '#34C759;box-shadow:0 0 12px rgba(52,199,89,.6)' : 'rgba(255,255,255,.1)'}"></div>`).join('')}</div><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:6px;text-align:center" class="s12 mut">${names.map((n, i) => `<span style="${i === lvl ? 'color:#7EE8A0;font-weight:700' : ''};font-size:11px">${n}</span>`).join('')}</div></div>`; }
+  return html;
+}
+
+function vMonitor() {
+  const k = todayKey(), M = monitor(k), R = M.R;
+  let html = backBtn('Salud') + `<div style="margin-top:18px;text-align:center"><div style="position:relative;width:120px;height:120px;margin:0 auto;display:flex;align-items:center;justify-content:center;color:${M.alert ? '#FFB454' : '#7EE8A0'}"><div style="position:absolute;inset:0;border-radius:50%;border:1px solid ${M.alert ? 'rgba(255,179,84,.3)' : 'rgba(126,232,160,.25)'}"></div><div style="position:absolute;inset:16px;border-radius:50%;background:radial-gradient(circle,${M.alert ? 'rgba(255,149,0,.35)' : 'rgba(52,199,89,.35)'},transparent 70%)"></div><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:relative"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h1 style="margin-top:12px">Monitor de salud</h1><span class="pill" style="margin-top:6px;background:${M.alert ? 'rgba(255,149,0,.16)' : 'rgba(52,199,89,.16)'};color:${M.alert ? '#FFB454' : '#7EE8A0'}"><span class="dot" style="background:${M.alert ? '#FF9500' : '#34C759'}"></span>${M.alert ? 'Atención' : 'Activado · En guardia'}</span><p class="s15" style="max-width:320px;margin:12px auto 0;color:#C9CED6">Vigila tu pulso, tu VFC, tu sueño y tu estrés. Lo que necesite tu atención aparecerá en Hoy.</p></div>`;
+  html += `<h2>Hoy</h2>`;
+  if (!M.acute.length && !M.sig.length) html += `<div class="card empty">Nada fuera de lo normal hoy.</div>`;
+  M.acute.forEach(e => { html += `<button class="card tap" data-a="openEstres" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;background:linear-gradient(90deg,rgba(255,149,0,.18),rgba(255,255,255,.05) 60%);border-color:rgba(255,179,84,.3)"><div class="row"><span class="dot" style="background:#FF9500;box-shadow:0 0 10px #FF9500"></span><span class="b">Tensión aguda</span><span class="s13 mut" style="margin-left:auto">${hm(e.start)} – ${hm(e.end)}</span></div><p class="s15" style="margin:8px 0 0;color:#E2E5EA">Tu estrés fisiológico llegó a ${e.max} durante ${dur(e.end - e.start)}.</p><div class="s15 b" style="margin-top:8px;color:#8FC8FF">Ver en Estrés ›</div></button>`; });
+  html += `<h2>Detector de síntomas</h2><div class="card"><div class="row between"><span class="num" style="font-size:24px;color:${M.alert ? '#FFB454' : '#7EE8A0'}">${M.alert ? 'Posibles síntomas' : M.sig.length ? '1 señal' : 'Sin señales'}</span><span class="s12 mut">${M.sig.length} de 3 alteradas</span></div><p class="s15" style="margin:6px 0 0;color:#C9CED6">${M.alert ? 'Varias señales se han alejado de tu normal a la vez. Descansa, hidrátate y vigila cómo te encuentras.' : 'Te avisa si varias señales se alejan de tu normal a la vez, algo que suele pasar uno o dos días antes de ponerse malo.'}</p>`;
+  const sl = sleepInfo(k);
+  html += `<div class="g2" style="margin-top:14px">${[['FC en reposo', R && R.r != null ? fmt(R.r) + ' lpm' : '–', M.sig.find(s => s.name === 'FC en reposo')], ['VFC', R && R.h != null ? fmt(R.h) + ' ms' : '–', M.sig.find(s => s.name === 'VFC')], ['Sueño', sl ? dur(sl.asleep) : '–', M.sig.find(s => s.name === 'Sueño')], ['Estrés', stressInfo(k) ? dur(stressInfo(k).highMin) + ' alto' : '–', null]].map(([n, v, bad]) => `<div style="border-radius:18px;padding:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)"><div class="row s12 mut" style="gap:6px"><span class="dot" style="width:7px;height:7px;background:${bad ? '#FF9500' : '#34C759'}"></span>${n}</div><div class="num" style="font-size:18px;margin-top:2px">${v}</div><div class="s12" style="color:${bad ? '#FFB454' : '#7EE8A0'}">${bad ? esc(bad.txt) : 'En tu intervalo'}</div></div>`).join('')}</div></div>`;
+  html += `<h2>Patrones sostenidos</h2><div class="card" style="padding:4px 16px"><div class="list">${patterns(k).map(([n, st, txt, ok]) => `<div><div class="row between"><span class="b s15">${n}</span><span class="status" style="color:${ok ? '#7EE8A0' : '#C9CED6'};background:${ok ? 'rgba(52,199,89,.16)' : 'rgba(255,255,255,.1)'}">${st}</span></div><div class="s13 mut" style="margin-top:4px">${esc(txt)}</div></div>`).join('')}</div></div>`;
+  html += `<p class="s12 mut" style="margin:12px 4px 0">No es un diagnóstico médico. Si te encuentras mal, consulta a un profesional.</p>`;
+  return html;
+}
+function patterns(k) {
+  const out = []; const r = []; for (let i = 0; i < 28; i++) { const x = rhr(addDays(k, -i)); if (x) r.push(x); }
+  if (r.length >= 7) { const a = avg(r.slice(0, 7)), b = avg(r.slice(7)); out.push(['FC en reposo', b && Math.abs(a - b) < 3 ? 'Estable' : a < b ? 'Bajando' : 'Subiendo', b ? `Media de 7 días ${fmt(a)} lpm frente a ${fmt(b)} antes.` : `Media de 7 días ${fmt(a)} lpm.`, !b || a <= b + 2]); }
+  const aw = []; for (let i = 0; i < 28; i++) { const s = sleepInfo(addDays(k, -i)); if (s) aw.push(s.awake); }
+  if (aw.length >= 7) out.push(['Sueño inquieto', 'Tu normal', `Sueles pasar unos ${dur(avg(aw))} despierto por noche. Lo tengo en cuenta para no darte falsas alarmas.`, false]);
+  if (!out.length) out.push(['Aprendiendo', `${r.length} de 7 días`, 'Con una semana de datos sabré qué es normal en ti.', false]);
+  return out;
+}
+
+function vCiclo() {
+  const cy = cycleInfo();
+  let html = backBtn('Salud') + `<div style="margin-top:14px;text-align:center"><h1>Ciclo</h1>`;
+  if (!cy || cy.none) return html + `</div><div class="card" style="margin-top:16px;text-align:center"><p class="s15">Registra el primer día de tu regla y empezaré a predecir tus fases y tu ventana fértil.</p><p class="s13 mut">Con un anillo que mida temperatura las predicciones serán más precisas.</p></div>`;
+  const C = 2 * Math.PI * 100, L = cy.len, seg = (a, b) => [(a / L) * C, ((b - a) / L) * C];
+  const ph = [[0, 5, '#FF2D92'], [5, cy.ov - 2, 'rgba(255,122,184,.35)'], [cy.ov - 2, cy.ov + 1, '#FFB3D6'], [cy.ov + 1, L, 'rgba(191,90,242,.4)']];
+  const th = ((cy.day - .5) / L) * 2 * Math.PI, mx = 115 + 100 * Math.cos(th), my = 115 + 100 * Math.sin(th);
+  html += `<div style="position:relative;width:230px;height:230px;margin:12px auto 0"><svg width="230" height="230" viewBox="0 0 230 230" aria-hidden="true" style="transform:rotate(-90deg)">${ph.map(([a, b, c]) => { const [o, l] = seg(a, b); return `<circle cx="115" cy="115" r="100" fill="none" stroke="${c}" stroke-width="16" stroke-dasharray="${Math.max(l - 4, 1).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-o).toFixed(1)}"/>`; }).join('')}<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="12" fill="#fff"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="20" fill="#FF7AB8" opacity=".3"/></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span class="s13 mut">Día</span><span class="big" style="font-size:72px">${cy.day}</span><span class="s13 mut">de ${L}</span></div></div><div class="num" style="font-size:20px;color:#FF9CCB;margin-top:10px">Fase ${cy.phase.toLowerCase()}</div></div>`;
+  const t = todayKey(); const week = []; for (let i = -3; i <= 3; i++) week.push(addDays(t, i));
+  const toNext = Math.round((keyDate(cy.next) - keyDate(t)) / 864e5);
+  html += `<div class="card" style="margin-top:20px"><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center">${week.map(kk => { const d = keyDate(kk), today = kk === t, fert = kk >= cy.fertile[0] && kk <= cy.fertile[1], per = S.cycle.periods.includes(kk); return `<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span class="s12 mut">${WD[d.getDay()][0]}</span><span style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 14px Sora;background:${today ? 'linear-gradient(135deg,#FF9CCB,#FF2D92)' : per ? 'rgba(255,45,146,.3)' : 'transparent'};border:${today ? '0' : fert ? '1px solid rgba(255,156,203,.55)' : '1px solid rgba(255,255,255,.1)'}">${d.getDate()}</span><span class="dot" style="width:5px;height:5px;background:${fert ? '#FF9CCB' : 'transparent'}"></span></div>`; }).join('')}</div><div class="g2" style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)"><div><div class="s12 mut">Próxima regla</div><div class="num" style="font-size:20px">${toNext > 0 ? 'En ' + toNext + ' días' : toNext === 0 ? 'Hoy' : 'Hace ' + (-toNext) + ' días'}</div><div class="s12 mut">Hacia el ${keyDate(cy.next).getDate()} ${MO[keyDate(cy.next).getMonth()]}</div></div><div><div class="s12 mut">Ventana fértil</div><div class="num" style="font-size:20px">${keyDate(cy.fertile[0]).getDate()} – ${keyDate(cy.fertile[1]).getDate()} ${MO[keyDate(cy.fertile[1]).getMonth()]}</div><div class="s12 mut">Estimada</div></div></div></div>`;
+  const today = S.cycle.log[t] || [];
+  html += `<h2>¿Cómo te sientes hoy? <small>Toca para anotar</small></h2><div class="row" style="flex-wrap:wrap;gap:8px">${['Energía alta', 'Hinchazón', 'Buen ánimo', 'Calambres', 'Dolor de cabeza', 'Sueño ligero', 'Antojos', 'Flujo'].map(x => { const on = today.includes(x); return `<button data-a="sym" data-s="${esc(x)}" aria-pressed="${on}" style="appearance:none;height:40px;padding:0 14px;border-radius:20px;border:1px solid ${on ? 'rgba(255,156,203,.6)' : 'rgba(255,255,255,.12)'};background:${on ? 'rgba(255,45,146,.22)' : 'rgba(255,255,255,.06)'};color:${on ? '#FFD1E6' : '#F3F5F8'};font:600 14px Manrope,sans-serif">${esc(x)}</button>`; }).join('')}</div>`;
+  html += `<h2>Cómo afecta a tus datos</h2><div class="card"><p class="s15" style="margin:0">En la fase lútea la FC en reposo suele subir un poco y la VFC bajar. Tenlo en cuenta al leer tu disposición.</p><p class="s13 mut" style="margin:10px 0 0">Las predicciones salen de tu calendario${S.cycle.periods.length > 1 ? ' (ciclo medio de ' + L + ' días)' : ''}.</p></div>`;
+  if (S.cycle.periods.length) html += `<h3>Reglas registradas</h3><div class="card" style="padding:4px 16px"><div class="list">${S.cycle.periods.slice().sort().reverse().slice(0, 6).map(p => `<div class="row between"><span class="s15">${longDate(p)}</span><button data-a="delPeriod" data-k="${p}" aria-label="Borrar ${longDate(p)}" style="appearance:none;border:0;background:none;color:#FF8A82;font:600 13px Manrope,sans-serif;height:36px">Borrar</button></div>`).join('')}</div></div>`;
+  return html;
+}
+
+function vInformes() {
+  const t = todayKey(), N = [7, 30, 365][ui.rep];
+  const span = (a, n) => { const r = []; for (let i = a; i < a + n; i++) r.push(addDays(t, -i)); return r; };
+  const cur = span(0, N), prev = span(N, N);
+  const m = (ks, fn) => avg(ks.map(fn).filter(v => v != null));
+  const met = ks => ({ r: m(ks, k => { const R = readiness(k); return R ? R.score : null; }), s: m(ks, k => { const s = sleepInfo(k); return s ? s.asleep : null; }), h: m(ks, rhr), v: m(ks, hrv), st: m(ks, k => { const a = actInfo(k); return a ? a.steps : null; }) });
+  const A = met(cur), B = met(prev);
+  const d = (a, b, u, f = fmt, lowGood) => a == null || b == null ? ['Sin comparación', '#A9B0BC'] : Math.abs(a - b) < .5 ? ['= periodo anterior', '#A9B0BC'] : [`${a > b ? '▲' : '▼'} ${f(Math.abs(a - b))}${u} vs. anterior`, (a < b) === !!lowGood ? '#7EE8A0' : '#FFB454'];
+  let html = backBtn('Salud') + `<h1 style="margin-top:14px">Informes</h1><div class="seg" role="tablist" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px">${['Semana', 'Mes', 'Año'].map((n, i) => `<button role="tab" data-a="rep" data-i="${i}" aria-pressed="${i === ui.rep}">${n}</button>`).join('')}</div>`;
+  const head = A.h != null && B.h != null && A.v != null && B.v != null ? (A.h <= B.h && A.v >= B.v ? 'Buena recuperación: tu FC en reposo bajó y tu VFC subió.' : A.h > B.h + 1 ? 'Tu FC en reposo ha subido: vigila el descanso y la carga.' : 'Periodo estable en tus indicadores clave.') : 'Resumen de tus indicadores clave.';
+  html += `<div style="margin-top:16px;border-radius:26px;padding:1px;background:linear-gradient(135deg,rgba(143,200,255,.7),rgba(52,199,89,.45) 55%,rgba(255,255,255,.08))"><div style="border-radius:25px;padding:18px;background:rgba(12,14,22,.86)"><div class="s13 mut">${['Últimos 7 días', 'Últimos 30 días', 'Último año'][ui.rep]}</div><div class="num" style="font-size:20px;letter-spacing:-.02em;line-height:1.3;margin-top:4px">${head}</div></div></div>`;
+  const k4 = [['Disposición media', '#7EE8A0', fmt(A.r), d(A.r, B.r, '')], ['Sueño medio', '#9D9BFF', A.s ? dur(A.s) : '–', d(A.s, B.s, ' min')], ['FC en reposo', '#FF8A82', A.h ? fmt(A.h) + ' lpm' : '–', d(A.h, B.h, ' lpm', fmt, true)], ['VFC media', '#7EE8A0', A.v ? fmt(A.v) + ' ms' : '–', d(A.v, B.v, ' ms')]];
+  html += `<div class="g2" style="margin-top:12px">${k4.map(([n, c, v, dd]) => `<div class="card" style="margin:0;padding:14px"><div class="s12 b" style="color:${c}">${n}</div><div class="num" style="font-size:26px;margin-top:2px">${v}</div><div class="s12" style="color:${dd[1]}">${dd[0]}</div></div>`).join('')}</div>`;
+  const chart = (title, fn, c, lowGood) => { const ks = span(0, 7).reverse(); const vals = ks.map(fn); const ok = vals.filter(v => v != null); if (!ok.length) return ''; const lo = Math.min(...ok) * .9, hi = Math.max(...ok); return `<h2>${title} <small>últimos 7 días</small></h2><div class="card"><div class="bars" style="height:100px;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px">${vals.map((v, i) => `<div style="height:${v == null ? 3 : Math.max((v - lo) / (hi - lo || 1) * 100, 8)}%;border-radius:10px;background:${v == null ? 'rgba(255,255,255,.08)' : i === 6 ? c[0] : c[1]}"></div>`).join('')}</div><div class="axis" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;text-align:center">${ks.map(k => `<span>${WD[keyDate(k).getDay()][0]}</span>`).join('')}</div></div>`; };
+  html += chart('FC en reposo', rhr, ['linear-gradient(180deg,#FFB3AD,#FF453A)', 'linear-gradient(180deg,rgba(255,69,58,.55),rgba(255,69,58,.12))']);
+  html += chart('VFC', hrv, ['linear-gradient(180deg,#C8F7D6,#34C759)', 'linear-gradient(180deg,rgba(52,199,89,.55),rgba(52,199,89,.12))']);
+  html += chart('Sueño', k => { const s = sleepInfo(k); return s ? s.asleep : null; }, ['linear-gradient(180deg,#C4C2FF,#5E5CE6)', 'linear-gradient(180deg,rgba(94,92,230,.55),rgba(94,92,230,.12))']);
+  return html;
+}
+
+function vAsesor() {
+  return `<div class="row" style="gap:12px"><div style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#8FC8FF,#BF5AF2);display:flex;align-items:center;justify-content:center;color:#0B0D14">${ICON.asesor}</div><div><h1 style="font-size:28px">Asesor</h1><div class="s13 mut">Inteligencia artificial sobre tus datos</div></div></div><div style="position:relative;margin-top:24px"><div style="display:flex;flex-direction:column;gap:10px;filter:blur(3px);opacity:.55" aria-hidden="true"><div style="align-self:flex-end;max-width:76%;background:linear-gradient(135deg,#8FC8FF,#B892FF);color:#0B0D14;border-radius:22px 22px 6px 22px;padding:10px 14px;font-weight:600">¿Por qué he dormido peor?</div><div style="align-self:flex-start;max-width:84%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:22px 22px 22px 6px;padding:12px 14px">Tu sueño profundo bajó los días que entrenaste tarde…</div><div style="align-self:flex-end;max-width:76%;background:linear-gradient(135deg,#8FC8FF,#B892FF);color:#0B0D14;border-radius:22px 22px 6px 22px;padding:10px 14px;font-weight:600">¿Puedo entrenar fuerte hoy?</div><div style="align-self:flex-start;max-width:84%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:22px 22px 22px 6px;padding:12px 14px">Sí: tu disposición es alta y tu VFC está por encima de tu media…</div></div><div style="position:absolute;inset:-10px 0;display:flex;align-items:center;justify-content:center"><div class="sheet" style="width:300px;text-align:center;padding:22px"><span class="pill" style="background:linear-gradient(135deg,rgba(143,200,255,.22),rgba(191,90,242,.22));border:1px solid rgba(143,200,255,.35);color:#C2E0FF">Próximamente</span><div class="num" style="font-size:22px;letter-spacing:-.02em;line-height:1.2;margin-top:12px">Pregunta lo que quieras sobre tu cuerpo</div><p class="s15" style="color:#C9CED6;margin:8px 0 0">Leerá tu sueño, tu pulso y tu estrés para darte respuestas y planes a tu medida.</p></div></div></div>`;
+}
+
+function vAnillo() {
+  const st = ble.state, s = S.settings; const age = String(s.age || '').trim(); const ageOk = age === '' || (/^\d+$/.test(age) && +age >= 12 && +age <= 100);
+  let html = backBtn('Hoy', 'home') + `<h1 style="margin-top:14px">Tu anillo</h1>`;
+  html += `<div class="card hero" style="margin-top:16px">${glow('rgba(125,123,255,.35)')}<div class="rel row" style="gap:16px"><svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true" style="flex:none"><defs><linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F6FA"/><stop offset=".5" stop-color="#6B7385"/><stop offset="1" stop-color="#D5DAE3"/></linearGradient></defs><ellipse cx="38" cy="40" rx="30" ry="14" fill="none" stroke="url(#mt)" stroke-width="9"/><ellipse cx="38" cy="36" rx="30" ry="14" fill="none" stroke="rgba(125,123,255,.6)" stroke-width="1.5"/></svg><div class="grow"><div class="num" style="font-size:18px">${esc(DEMO ? 'Anillo de ejemplo' : S.device ? S.device.name : 'Sin anillo')}</div><div class="s13 mut">${DEMO ? 'Modo demostración' : S.device ? 'Protocolo QRing' : 'Compatible con anillos de la app QRing'}</div><div class="row s13 b" style="gap:6px;margin-top:6px;color:${st === 'on' ? '#7EE8A0' : st === 'busy' ? '#FFD36B' : '#A9B0BC'}"><span class="dot" style="background:${st === 'on' ? '#34C759' : st === 'busy' ? '#FFD36B' : '#5D6470'}"></span>${DEMO ? 'Datos inventados' : st === 'on' ? 'Conectado' : st === 'busy' ? 'Conectando…' : 'Desconectado'}</div></div></div>`;
+  html += `<div class="rel g2" style="margin-top:16px"><div><div class="s12 mut">Batería</div><div class="num" style="font-size:22px">${S.battery ? S.battery.level + ' %' : '–'}</div>${S.battery ? `<div style="height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:4px"><div style="width:${S.battery.level}%;height:6px;border-radius:3px;background:${S.battery.level > 20 ? 'linear-gradient(90deg,#34C759,#B8F5C9)' : '#FF453A'}"></div></div>` : ''}</div><div><div class="s12 mut">Última sincronización</div><div class="num" style="font-size:22px">${S.lastSync ? ago(S.lastSync) : 'Nunca'}</div></div></div>${syncLine()}`;
+  if (DEMO) html += `<button class="btn full" data-a="exitDemo" style="margin-top:18px;position:relative">Salir del modo ejemplo</button>`;
+  else if (st === 'on') html += `<button class="btn full" data-a="sync" style="margin-top:18px;position:relative" ${ble.busy ? 'disabled' : ''}>${ble.busy ? 'Sincronizando…' : 'Sincronizar ahora'}</button><div class="rel g2" style="margin-top:10px"><button class="ghost" data-a="blink">Hacer parpadear</button><button class="ghost" data-a="disconnect">Desconectar</button></div>`;
+  else html += `<button class="btn full" data-a="connect" style="margin-top:18px;position:relative">Conectar anillo</button><button class="ghost" data-a="connectAny" style="width:100%;margin-top:10px;position:relative">Buscar cualquier dispositivo</button>`;
+  html += `</div>`;
+  html += `<h2>Tú</h2><div class="card"><label for="f-name" style="margin-top:0">Nombre</label><input id="f-name" class="field" data-in="name" value="${esc(s.name)}" placeholder="Cómo quieres que te salude" autocomplete="given-name"><label for="f-age">Edad</label><input id="f-age" class="field" data-in="age" inputmode="numeric" value="${esc(age)}" aria-invalid="${!ageOk}" aria-describedby="f-age-m" placeholder="Opcional"><div id="f-age-m" class="s13" style="margin-top:6px;color:${ageOk ? '#A9B0BC' : '#FF8A82'}">${ageOk ? (age ? 'Se usa para estimar tu capacidad cardiovascular y tus zonas' : 'Opcional: afina la capacidad cardiovascular y tus zonas') : 'Escribe una edad entre 12 y 100'}</div><label>Objetivo de pasos</label><div class="row" style="margin-top:6px"><button class="ghost" data-a="goal" data-d="-500" aria-label="Bajar 500 pasos" style="width:48px;height:48px;padding:0;font-size:22px">−</button><div class="grow" style="text-align:center"><div class="num" style="font-size:26px">${fmt(s.goal)}</div><div class="s12 mut">${s.goal === 10000 ? 'Recomendado' : s.goal < 6000 ? 'Objetivo suave' : 'Objetivo exigente'}</div></div><button class="ghost" data-a="goal" data-d="500" aria-label="Subir 500 pasos" style="width:48px;height:48px;padding:0;font-size:22px">+</button></div></div>`;
+  html += `<h2>Mediciones</h2><div class="card"><div class="b s15">Medir el pulso cada</div><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px">${[5, 10, 30].map(v => `<button data-a="interval" data-v="${v}" aria-pressed="${s.interval === v}">${v} min${v === 5 ? ' · rec.' : ''}</button>`).join('')}</div><div class="s12 mut" style="margin-top:8px">${s.interval === 5 ? 'Más preciso para sueño y estrés. Gasta algo más de batería.' : s.interval === 10 ? 'Equilibrio entre precisión y batería.' : 'Ahorra batería, pero el sueño y el estrés serán menos precisos.'}${st === 'on' ? '' : ' Se aplica al sincronizar.'}</div><div class="row" style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)"><div class="grow"><div class="b s15">Seguimiento del ciclo</div><div class="s12 mut">Muestra la tarjeta Ciclo en Hoy y Salud</div></div><button class="sw" data-a="cycleToggle" aria-pressed="${!!s.cycle}" aria-label="Seguimiento del ciclo"></button></div></div>`;
+  html += `<h2>Tus datos</h2><div class="card" style="padding:0 16px"><button data-a="export" style="appearance:none;width:100%;border:0;border-bottom:1px solid rgba(255,255,255,.08);background:transparent;min-height:56px;display:flex;align-items:center;justify-content:space-between;font:600 15px Manrope,sans-serif;padding:0">Copiar mis datos<span class="s13 mut">${Object.keys(S.days).length} días</span></button><button data-a="wipe" style="appearance:none;width:100%;border:0;background:transparent;color:#FF8A82;min-height:56px;display:flex;align-items:center;font:600 15px Manrope,sans-serif;padding:0">Borrar todos los datos</button></div><div class="row s12 mut" style="gap:6px;margin-top:12px;padding:0 4px">${ICON.lock}Sin cuentas: tus datos solo viven en este móvil</div>`;
+  html += `<h2>Registro técnico</h2><details class="card"><summary class="s13 mut" style="cursor:pointer">Para diagnosticar problemas de conexión</summary><pre class="log" id="log">${esc(LOG.join('\n'))}</pre></details>`;
+  return html;
+}
+
+/* ============ render ============ */
+const VIEWS = { hoy: vHoy, sueno: vSueno, actividad: vActividad, salud: vSalud, asesor: vAsesor };
+const PAGES = { disp: vDisp, fc: vFC, estres: vEstres, monitor: vMonitor, ciclo: vCiclo, informes: vInformes, anillo: vAnillo };
+function render() {
+  memo.clear();
+  const key = ui.page || ui.tab;
+  $('#bg').style.background = BG[{ disp: 'disp', fc: 'salud', estres: 'estres', monitor: 'disp', ciclo: 'ciclo', informes: 'asesor', anillo: 'anillo' }[ui.page] || ui.tab] || BG.hoy;
+  const y = window.scrollY;
+  $('#view').innerHTML = (ui.page ? PAGES[ui.page] : VIEWS[ui.tab])();
+  window.scrollTo(0, y);
+  renderDockAndAction();
+}
+function renderDockAndAction() {
+  const tabs = [['hoy', 'Hoy'], ['sueno', 'Sueño'], ['actividad', 'Actividad'], ['salud', 'Salud'], ['asesor', 'Asesor']];
+  $('#dock').innerHTML = tabs.map(([t, n]) => `<button data-a="tab-${t}" ${ui.tab === t ? 'aria-current="page"' : ''}>${ICON[t]}${n}</button>`).join('');
+  const L = ble.live; let a = '';
+  const p = ui.page;
+  if (p === 'fc') a = L && L.type === 1 && L.mode === 'spot' ? `<span class="hint">Midiendo… ${L.val ? L.val + ' lpm' : ''}</span><button class="btn" data-a="stopLive" style="background:rgba(255,255,255,.14);color:#fff">Parar</button>` : `<span class="hint">Quieto 30 s, anillo puesto</span><button class="btn" data-a="liveHR" style="background:linear-gradient(135deg,#FF8A7E,#FF2D55);color:#fff">Medir pulso ahora</button>`;
+  else if (p === 'estres') a = `<span class="hint">Baja pulsaciones en 60 s</span><button class="btn" data-a="breathe" style="background:linear-gradient(135deg,#E3A6FF,#8E44D9);color:#fff">Respira 1 minuto</button>`;
+  else if (p === 'ciclo') a = `<span class="hint">¿Te ha venido hoy?</span><button class="btn" data-a="period" style="background:linear-gradient(135deg,#FF9CCB,#FF2D92);color:#fff">Registrar regla</button>`;
+  else if (p === 'informes') a = `<span class="hint">Para tu médico o entrenador</span><button class="btn" data-a="share">Compartir</button>`;
+  else if (!p && ui.tab === 'actividad') a = L && L.mode === 'workout' ? `<span class="hint">Entrenando · ${L.val ? L.val + ' lpm' : 'esperando pulso'} · ${dur((Date.now() - L.start) / 60000)}</span><button class="btn" data-a="stopLive" style="background:rgba(255,255,255,.14);color:#fff">Terminar</button>` : `<span class="hint">Registra el pulso mientras entrenas</span><button class="btn" data-a="workout" style="background:linear-gradient(135deg,#FFD08A,#FF7A00);color:#1A0F02">Empezar entreno</button>`;
+  else if (!p && ui.tab === 'salud') a = L && L.type === 3 ? `<span class="hint">Midiendo oxígeno… ${L.val ? L.val + ' %' : ''}</span><button class="btn" data-a="stopLive" style="background:rgba(255,255,255,.14);color:#fff">Parar</button>` : `<span class="hint">Oxígeno en sangre</span><button class="btn" data-a="liveSpo2">Medir SpO₂</button>`;
+  $('#action').innerHTML = a;
+}
+
+/* ============ acciones ============ */
+const ACT = {
+  'tab-hoy': () => go('hoy'), 'tab-sueno': () => go('sueno'), 'tab-actividad': () => go('actividad'), 'tab-salud': () => go('salud'), 'tab-asesor': () => go('asesor'),
+  back: () => { ui.page = null; window.scrollTo(0, 0); render(); }, home: () => go('hoy'),
+  openDisp: () => go('hoy', 'disp'), openFC: () => go('salud', 'fc'), openEstres: () => go('salud', 'estres'), openMonitor: () => go('salud', 'monitor'), openCiclo: () => go('salud', 'ciclo'), openInformes: () => go('salud', 'informes'), openAnillo: () => go(ui.tab, 'anillo'),
+  prevDay: () => { ui.day = addDays(ui.day, -1); render(); }, nextDay: () => { if (ui.day < todayKey()) { ui.day = addDays(ui.day, 1); render(); } },
+  connect: () => connect(false), connectAny: () => connect(true), disconnect, sync,
+  blink: () => ble.rx && write(ble.rx, packet(0x10)).then(() => toast('Mira tu anillo')).catch(() => {}),
+  liveHR: () => startLive(1), liveSpo2: () => startLive(3), workout: () => startLive(1, 'workout'), stopLive: () => stopLive(),
+  hrSel: el => { ui.hrSel = +el.dataset.h; render(); },
+  feel: () => { const k = todayKey(); const v = []; for (let m = ui.hrSel * 60; m < ui.hrSel * 60 + 60; m += 5) { const x = hrAt(k, m); if (x) v.push(x); } const bpm = Math.round(avg(v) || 60); const beat = Math.round(60000 / bpm); const pat = []; for (let i = 0; i < 10; i++) pat.push(70, Math.max(beat - 70, 60)); try { navigator.vibrate(pat); } catch (e) {} },
+  breathe: () => openBreath(),
+  period: () => { const t = todayKey(); if (!S.cycle.periods.includes(t)) { S.cycle.periods.push(t); save(); toast('Regla registrada hoy'); } else toast('Ya estaba registrada'); render(); },
+  delPeriod: el => { S.cycle.periods = S.cycle.periods.filter(p => p !== el.dataset.k); save(); render(); },
+  sym: el => { const t = todayKey(), x = el.dataset.s; const l = S.cycle.log[t] || []; S.cycle.log[t] = l.includes(x) ? l.filter(y => y !== x) : l.concat(x); save(); render(); },
+  rep: el => { ui.rep = +el.dataset.i; render(); },
+  share: () => shareReport(),
+  goal: el => { S.settings.goal = clamp(S.settings.goal + (+el.dataset.d), 2000, 30000); save(); render(); },
+  interval: el => { S.settings.interval = +el.dataset.v; save(); if (ble.rx) request(0x16, [2, 1, S.settings.interval], b => b, 1500).then(() => toast('Intervalo actualizado en el anillo')); render(); },
+  cycleToggle: () => { S.settings.cycle = !S.settings.cycle; save(); render(); },
+  export: async () => { try { await navigator.clipboard.writeText(JSON.stringify(S)); toast('Datos copiados'); } catch (e) { toast('No se pudo copiar'); } },
+  wipe: () => { if (confirm('¿Borrar todos los datos de este móvil? No se puede deshacer.')) { const dev = S.device; localStorage.removeItem(KEY); load(); S.device = dev; save(); toast('Datos borrados'); go('hoy'); } },
+  demo: () => { location.search = '?demo=1'; }, exitDemo: () => { location.href = location.pathname; },
+  closeModal: () => closeModal()
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el) return; const f = ACT[el.dataset.a]; if (f) { e.preventDefault(); f(el); } });
+document.addEventListener('input', e => {
+  const el = e.target.closest('[data-in]'); if (!el) return;
+  if (el.dataset.in === 'name') { S.settings.name = el.value.slice(0, 40); save(); }
+  if (el.dataset.in === 'age') { const v = el.value.trim(); const ok = v === '' || (/^\d+$/.test(v) && +v >= 12 && +v <= 100); el.setAttribute('aria-invalid', String(!ok)); const m = $('#f-age-m'); m.style.color = ok ? '#A9B0BC' : '#FF8A82'; m.textContent = ok ? (v ? 'Se usa para estimar tu capacidad cardiovascular y tus zonas' : 'Opcional: afina la capacidad cardiovascular y tus zonas') : 'Escribe una edad entre 12 y 100'; if (ok) { S.settings.age = v; save(); } }
+});
+
+/* ============ ventanas ============ */
+function closeModal() { $('#modal').innerHTML = ''; clearInterval(closeModal.t); }
+function showNoBt() {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  $('#modal').innerHTML = `<div class="overlay" data-a="closeModal"><div class="sheet" onclick="event.stopPropagation()"><div class="num" style="font-size:22px">Este navegador no puede usar Bluetooth</div>${ios ? `<p class="s15" style="color:#C9CED6">En iPhone, Safari no permite conectar el anillo. Usa el navegador gratuito <b>Bluefy</b>:</p><ol class="s15" style="color:#C9CED6;padding-left:20px"><li>Instala «Bluefy – Web BLE Browser» desde la App Store.</li><li>Abre esta misma dirección dentro de Bluefy.</li><li>Pulsa Conectar anillo.</li></ol>` : `<p class="s15" style="color:#C9CED6">Abre esta dirección en <b>Chrome</b> (Android u ordenador) y pulsa Conectar anillo.</p>`}<button class="btn full" data-a="closeModal" style="margin-top:8px">Entendido</button><button class="ghost" data-a="demo" style="width:100%;margin-top:10px">Ver con datos de ejemplo</button></div></div>`;
+}
+function openBreath() {
+  $('#modal').innerHTML = `<div class="overlay"><div class="sheet" style="text-align:center"><div class="num" style="font-size:22px">Respira conmigo</div><div class="breath" id="br"></div><div class="num" id="brw" style="font-size:20px">Inspira</div><div class="s13 mut" id="brt">60 s</div><button class="ghost" data-a="closeModal" style="margin-top:16px;width:100%">Terminar</button></div></div>`;
+  let t = 0; const br = $('#br'), w = $('#brw'), tt = $('#brt');
+  const step = () => { const ph = t % 10; if (ph === 0) { br.classList.add('in'); w.textContent = 'Inspira'; try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} } if (ph === 4) { br.classList.remove('in'); br.style.transitionDuration = '6s'; w.textContent = 'Suelta el aire'; try { navigator.vibrate && navigator.vibrate([20, 60, 20]); } catch (e) {} } if (ph === 0) br.style.transitionDuration = '4s'; tt.textContent = `${60 - t} s`; t++; if (t > 60) { closeModal(); toast('Bien hecho'); } };
+  step(); closeModal.t = setInterval(step, 1000);
+}
+async function shareReport() {
+  const t = todayKey(); const ks = []; for (let i = 0; i < 7; i++) ks.push(addDays(t, -i));
+  const m = fn => avg(ks.map(fn).filter(v => v != null));
+  const txt = `Informe de los últimos 7 días\n• Disposición media: ${fmt(m(k => { const R = readiness(k); return R ? R.score : null; }))}\n• Sueño medio: ${m(k => { const s = sleepInfo(k); return s ? s.asleep : null; }) ? dur(m(k => { const s = sleepInfo(k); return s ? s.asleep : null; })) : '–'}\n• FC en reposo: ${fmt(m(rhr))} lpm\n• VFC media: ${fmt(m(hrv))} ms\n• Pasos medios: ${fmt(m(k => { const a = actInfo(k); return a ? a.steps : null; }))}`;
+  try { if (navigator.share) await navigator.share({ title: 'Mi informe', text: txt }); else { await navigator.clipboard.writeText(txt); toast('Informe copiado'); } } catch (e) {}
+}
+
+/* ============ datos de ejemplo ============ */
+function makeDemo() {
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const t = todayKey(); const now = new Date(); const nowMin = now.getHours() * 60 + now.getMinutes();
+  S.settings = Object.assign({}, DEF_SETTINGS, { name: 'Arnau', age: '31', cycle: false });
+  S.battery = { level: 82, charging: false, t: Date.now() }; S.lastSync = Date.now() - 120000; S.device = { name: 'LESR02_F402', id: 'demo' };
+  for (let i = 20; i >= 0; i--) {
+    const k = addDays(t, -i), D = day(k), lim = i === 0 ? Math.max(nowMin, 1110) : 1440, train = i % 2 === 0;
+    const base = 48 + rnd() * 6 + (i === 3 ? 6 : 0);
+    D.hrRange = 5; D.hr = new Array(288).fill(0).map((_, j) => { const m = j * 5; if (m > lim) return 0; if (m < 420) return Math.round(base + 6 * Math.cos(m / 420 * Math.PI * 1.4 + .3) + rnd() * 3); if (train && m >= 1090 && m < 1150) return Math.round(118 + rnd() * 30); if (m >= 510 && m < 535) return Math.round(92 + rnd() * 10); return Math.round(66 + rnd() * 12); });
+    D.steps = new Array(96).fill(0).map((_, q) => { const m = q * 15; if (m > lim || m < 435 || m > 1380) return 0; if (m >= 510 && m < 535) return 900 + Math.round(rnd() * 200); if (train && m >= 1090 && m < 1150) return 500 + Math.round(rnd() * 200); if (m >= 840 && m < 1020 && i % 3 === 0) return Math.round(rnd() * 40); return Math.round(rnd() * 260); });
+    D.cal = D.steps.map(s => Math.round(s * .045)); D.dist = D.steps.map(s => Math.round(s * .76));
+    D.stress = new Array(48).fill(0).map((_, s) => { const m = s * 30; if (m > lim) return 0; if (m < 420) return Math.round(12 + rnd() * 12); if (s === 26 && i % 2 === 0) return 82; if (s === 17) return 64; if (s === 32 && i % 3 === 0) return 70; return Math.round(28 + rnd() * 26); });
+    D.hrv = new Array(48).fill(0).map((_, s) => { const m = s * 30; if (m > lim) return 0; if (m < 420) return Math.round(52 + rnd() * 18 - (i === 3 ? 14 : 0)); return Math.round(32 + rnd() * 14); });
+    const start = -Math.round(20 + rnd() * 50), deep1 = Math.round(30 + rnd() * 35), deep2 = Math.round(10 + rnd() * 20);
+    const stages = [[5, Math.round(6 + rnd() * 12)], [2, 25], [3, deep1], [2, 30], [4, 20], [2, 40], [3, deep2], [2, 30], [4, 30], [5, Math.round(4 + rnd() * 10)], [2, 50], [4, 30], [2, 45], [4, 30], [5, 6]];
+    D.sleep = { start, end: start + sum(stages.map(x => x[1])), stages };
+    D.spo2 = new Array(24).fill(0).map((_, h) => h < 8 ? [94 + Math.round(rnd() * 2), 98 + Math.round(rnd())] : [0, 0]);
+  }
+  S.spots = [{ t: Date.now() - 180000, type: 1, v: 62 }, { t: Date.now() - 7200000, type: 3, v: 98 }];
+  S.workouts = [];
+}
+
+/* ============ arranque ============ */
+load();
+render();
+tryReconnect();
+setInterval(() => { if (!ble.live) { const p = ui.page; if (!p || p === 'anillo') renderDockAndAction(); } }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ble.rx && S.lastSync && Date.now() - S.lastSync > 15 * 60000) sync(); });
+</script>
+</body>
+</html>
