@@ -192,7 +192,7 @@ async function connect(any) {
   if (!navigator.bluetooth) return showNoBt();
   try {
     ble.state = 'busy'; renderDockAndAction();
-    const opts = any ? { acceptAllDevices: true, optionalServices: [SVC, BSVC] }
+    const opts = true ? { acceptAllDevices: true, optionalServices: [SVC, BSVC] }
       : { filters: [{ namePrefix: 'LESR' }, { namePrefix: 'R0' }, { namePrefix: 'R1' }, { namePrefix: 'RT' }, { namePrefix: 'COLMI' }, { services: [SVC] }], optionalServices: [SVC, BSVC] };
     const d = await navigator.bluetooth.requestDevice(opts);
     await attach(d);
@@ -532,7 +532,7 @@ function vHoy() {
   const name = S.settings.name.trim();
   let html = `<div class="row" style="gap:12px"><div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#5E5CE6,#30B0C7);display:flex;align-items:center;justify-content:center;font:600 17px Sora;flex:none">${esc((name[0] || '·').toUpperCase())}</div><div class="grow"><div class="s13 mut">${esc(longDate(k))} · ${greet}</div><h1 style="font-size:26px">${esc(name || 'Hoy')}</h1></div>${connPill()}</div>${syncLine()}`;
   if (!hasData()) {
-    html += `<div class="card hero fade" style="margin-top:22px;text-align:center">${glow('rgba(125,123,255,.35)')}<div class="rel"><div class="num" style="font-size:22px">Aún no hay datos</div><p class="mut s15" style="margin:8px 0 16px">Conecta tu anillo y la app descargará lo que ha guardado estos días: sueño, pulso, pasos y estrés.</p><button class="btn full" data-a="connect">Conectar anillo</button><button class="ghost" style="width:100%;margin-top:10px" data-a="demo">Ver con datos de ejemplo</button></div></div>`;
+    html += `<div class="card hero fade" style="margin-top:22px;text-align:center">${glow('rgba(125,123,255,.35)')}<div class="rel"><div class="num" style="font-size:22px">Aún no hay datos</div><p class="mut s15" style="margin:8px 0 16px">Conecta tu anillo y la app descargará lo que ha guardado estos días: sueño, pulso, pasos y estrés.</p><button class="btn full" data-a="connect">Conectar anillo</button><p class="s13 mut" style="margin:10px 0 0">En la lista, elige el que empieza por <b>LESR</b> o <b>R0</b>.</p><button class="ghost" style="width:100%;margin-top:10px" data-a="demo">Ver con datos de ejemplo</button></div></div>`;
     return html;
   }
   const rs = R ? R.score : null, L = rs != null ? lab(rs) : null;
